@@ -325,6 +325,38 @@ select{height:36px;padding-right:7px}
 .choice[aria-pressed=true]{background:#f4f8ff;font-weight:500}
 .choices{gap:12px}
 input[type=range]{width:100%;accent-color:var(--accent)}
+.pharmacistMode,.rotationHead,.weekDates,.weekName{display:flex;align-items:center;gap:10px}
+.pharmacistMode{gap:20px;flex-wrap:wrap}
+.group .pharmacistMode h2,.group .rotationHead h2,.pharmacistMode .seg{margin:0}
+.rotationHead,.weekDates,.weekName{justify-content:space-between}
+.rotationHead{margin-bottom:14px}
+.rotationPlan{container-type:inline-size}
+.weekSlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.weekSlot{min-width:0;border:1px solid var(--rule);border-radius:5px;padding:13px}
+.weekSlot:has(.weekPreview[aria-pressed=true]){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.weekPreview{display:flex;flex-direction:column;gap:10px;width:100%;font-size:14px;text-align:left}
+.weekDates,.weekName{width:100%}
+.weekDates b{font-size:15px;font-weight:600}
+.weekDates time{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+.weekPreview .portrait{height:120px;background:#f4f6fa;overflow:hidden}
+.weekPreview .portrait img{height:114px;max-width:100%}
+.weekPreview[aria-pressed=true] .portrait{background:#edf3ff}
+.weekPreview .previewAction{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--accent)}
+.weekSlot .voiceRow{gap:8px;margin-top:12px}
+.weekSlot .voiceRow .button{min-width:0;padding:0 9px;height:36px;font-size:13px;gap:4px}
+.weekSlot .voiceRow select{padding-inline:8px;font-size:13px}
+.weekSlot .voiceRow .ic{width:16px;height:16px}
+.weekBadge{font-size:12px;color:var(--accent);background:var(--tint);border-radius:3px;padding:1px 6px;font-weight:400}
+@container (max-width:465px){
+ .weekSlots{grid-template-columns:1fr;gap:10px}
+ .weekSlot{padding:10px}
+ .weekPreview{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 12px}
+ .weekPreview .portrait{grid-row:1/3;height:62px}
+ .weekPreview .portrait img{height:60px}
+ .weekDates,.weekName{gap:4px}
+ .weekSlot .voiceRow{margin-top:8px}
+}
+@media(max-width:420px){.pharmacistMode{gap:10px}#stageHead strong:has(.weekBadge){gap:5px}.weekBadge{padding-inline:3px}}
 #stage{background:#f7f9fc;padding:0;overflow:hidden}
 #stageHead{padding:0 21px;height:55px;border-bottom:1px solid #edf0f4;background:#fff;flex:none}
 #stageHead strong{font-size:15px}.stageTools{gap:8px}
@@ -517,6 +549,47 @@ document.addEventListener('keydown',e=>{
 const pharmacistImages=[['heroRaw0','真人药师'],['girl','卡通药师']];
 const pharmacistVoices=[['Huihui','女声 01'],['Yaoyao','女声 02'],['Kangkang','男声 01']];
 const validPreset=(items,value)=>items.some(([key])=>key===value);
+const weekLength=7*24*60*60*1000;
+const mondayEpoch=Date.parse('1970-01-05T00:00:00+08:00');
+const mondayOf=time=>mondayEpoch+Math.floor((time-mondayEpoch)/weekLength)*weekLength;
+const weekDate=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric'});
+const weekLabels=['本周','下周'];
+let currentMonday=mondayOf(Date.now()),previewWeek=0,weekTimer;
+function normalizeRotation(plan,voice){
+ if(!plan||!Number.isSafeInteger(plan.start)||mondayOf(plan.start)!==plan.start)return null;
+ if(!Array.isArray(plan.slots)||plan.slots.length!==2)return null;
+ if(!plan.slots.every(slot=>validPreset(pharmacistImages,slot?.avatar))||plan.slots[0].avatar===plan.slots[1].avatar)return null;
+ const slots=plan.slots.map(slot=>({avatar:slot.avatar,voice:validPreset(pharmacistVoices,slot.voice)?slot.voice:voice}));
+ return {enabled:plan.enabled===true,start:plan.start,slots}
+}
+function weeklyPharmacist(offset){
+ const {start,slots}=S.rotation;
+ const weeks=(currentMonday-start)/weekLength;
+ return slots[Math.abs(weeks+offset)%2]
+}
+function displayedPharmacist(){
+ return S.rotation?.enabled?weeklyPharmacist(mod==='B'?previewWeek:0):S
+}
+function setRotation(enabled){
+ if(enabled===!!S.rotation?.enabled)return;
+ if(!S.rotation){
+  const other=pharmacistImages.find(([key])=>key!==S.avatar);
+  if(!other)return hint('至少需要两个本院可用的药师形象');
+  S.rotation={start:currentMonday,slots:[S.avatar,other[0]].map(avatar=>({avatar,voice:S.voice}))};
+ }
+ S.rotation.enabled=enabled;
+ previewWeek=0;scene='home';editor();
+}
+function refreshWeek(){
+ clearTimeout(weekTimer);
+ const now=Date.now(),monday=mondayOf(now);
+ weekTimer=setTimeout(refreshWeek,monday+weekLength-now);
+ if(monday===currentMonday)return;
+ currentMonday=monday;previewWeek=0;
+ if(!S.rotation?.enabled)return;
+ if(mod==='B')editor(true);
+ else if(mod!=='dash'&&$('#mount .heroImg,#mount .paperHero'))paint()
+}
 function withPresets({customHero,customVoice,localAudio,audio,aiKeyword,aiStyle, ...data}){
  data.rxOpacity??=data.bgOpacity;
  data.rxCustomBg??=data.rxbg==='custom'?data.customBg:'';
@@ -525,22 +598,52 @@ function withPresets({customHero,customVoice,localAudio,audio,aiKeyword,aiStyle,
  }
  if(!validPreset(pharmacistImages,data.avatar))data.avatar=initial.avatar;
  if(!validPreset(pharmacistVoices,data.voice))data.voice=initial.voice;
+ data.rotation=normalizeRotation(data.rotation,data.voice);
  return data;
 }
 const portraits=()=>'<div class="choices pharmacist-images">'+pharmacistImages.map(([k,l])=>button('<span class="portrait">'+art(k)+'</span>'+l,'avatar',k,'choice',pressed(S.avatar===k))).join('')+'</div>';
-function voicePicker(){
- return '<div class="voiceRow"><select id="f-voice" data-key="voice" aria-label="选择药师声音">'+opts(pharmacistVoices,S.voice)+'</select>'+button(icon('sound')+'试听','listenPreset','','button','aria-pressed="false"')+'</div>'+hintLine('试听使用本地示例音频，实际音色以本院可选的声音库为准。')
+function voicePicker(offset=null){
+ const fixed=offset===null;
+ const voice=fixed?S.voice:weeklyPharmacist(offset).voice;
+ const attrs=fixed?'id="f-voice" data-key="voice" aria-label="选择药师声音"':`data-week-voice="${offset}" aria-label="${weekLabels[offset]}药师声音"`;
+ return `<div class="voiceRow"><select ${attrs}>${opts(pharmacistVoices,voice)}</select>${button(icon('sound')+'试听','listenPreset',offset??'','button','aria-pressed="false"')}</div>`
+}
+function weekSlot(label,offset){
+ const start=currentMonday+offset*weekLength;
+ const range=weekDate.format(start)+' – '+weekDate.format(start+weekLength-1);
+ const {avatar}=weeklyPharmacist(offset);
+ const name=pharmacistImages.find(([key])=>key===avatar)[1];
+ const content=`<span class="weekDates"><b>${label}</b><time>${range}</time></span><span class="portrait">${art(avatar)}</span><span class="weekName">${name}<span class="previewAction">${ui('eye')}预览</span></span>`;
+ return `<div class="weekSlot" role="group" aria-label="${label} · ${name}">${button(content,'previewWeek',offset,'weekPreview',pressed(previewWeek===offset))}${voicePicker(offset)}</div>`
+}
+function pharmacistForm(){
+ const weekly=!!S.rotation?.enabled;
+ const mode=button('固定展示','rotationMode','fixed','',pressed(!weekly))+button('按周轮换','rotationMode','weekly','',pressed(weekly));
+ const header=`<div class="group"><div class="pharmacistMode"><h2>展示方式</h2><div class="seg" role="group" aria-label="展示方式">${mode}</div></div>${weekly?hintLine('每周一 00:00（北京时间）自动切换，两位药师交替展示。'):''}</div>`;
+ const sampleHint=hintLine('试听使用本地示例音频，实际音色以本院可选的声音库为准。');
+ if(!weekly)return header+heading('药师形象',portraits()+hintLine('请选择本院可用的已训练形象。'))+heading('药师声音',voicePicker()+sampleHint);
+ const swap=button(ui('swap')+'互换顺序','swapWeeks','','link');
+ return header+`<div class="group rotationPlan"><div class="rotationHead"><h2>轮换安排</h2>${swap}</div><div class="weekSlots">${weekLabels.map(weekSlot).join('')}</div>${sampleHint}</div>`
+}
+function previewRotation(offset){
+ previewWeek=offset;
+ for(const item of $$('.weekPreview'))item.setAttribute('aria-pressed',Number(item.dataset.v)===offset);
+ if(!['home','rx','consult'].includes(scene))scene='home';
+ paint()
 }
 let playing=null;
 function stopPreset(){
  if(playing){playing.pause();playing.currentTime=0;playing.onended=null;playing=null}
- const btn=$('[data-a="listenPreset"]');
+ const btn=$('[data-a="listenPreset"][aria-pressed=true]');
  if(btn){btn.innerHTML=icon('sound')+'试听';btn.setAttribute('aria-pressed','false')}
 }
 function listenPreset(btn){
- if(playing){stopPreset();return}
- if(!validPreset(pharmacistVoices,S.voice))return;
- const sample=el('sample-'+S.voice);
+ if(btn.getAttribute('aria-pressed')==='true')return stopPreset();
+ stopPreset();
+ if(S.rotation?.enabled)previewRotation(Number(btn.dataset.v));
+ const {voice}=displayedPharmacist();
+ if(!validPreset(pharmacistVoices,voice))return;
+ const sample=el('sample-'+voice);
  if(!sample){hint('当前音色暂无试听样本');return}
  playing=sample;sample.onended=stopPreset;
  btn.textContent='停止试听';btn.setAttribute('aria-pressed','true');
@@ -561,7 +664,7 @@ const button=(label,a,v='',cls='',attr='')=>`<button type="button" data-a="${a}"
 const art=(key,cls='')=>`<img data-art="${key}" alt="" class="${cls}">`;
 const pressed=b=>'aria-pressed="'+!!b+'"',opts=(items,val)=>items.map(item=>{let [k,t]=Array.isArray(item)?item:[item,item];return `<option value="${safe(k)}" ${val===k?'selected':''}>${safe(t)}</option>`}).join('');
 const initial={
- name:'首都医科大学宣武医院',logo:'logo',nick:'宣萱',avatar:'heroRaw0',voice:'Huihui',hello:'24小时在线，为你解答用药疑问，守护用药安全～',
+ name:'首都医科大学宣武医院',logo:'logo',nick:'宣萱',avatar:'heroRaw0',voice:'Huihui',rotation:null,hello:'24小时在线，为你解答用药疑问，守护用药安全～',
  bg:'blue',rxbg:'neutral',bgOpacity:48,unified:false,upload:true,mall:true,shortcuts:['我的处方','我的药箱','用药提醒','在线药师'],online:true,booking:true,internet:false,pharmacist:'工作日 08:00–17:00',bookingTitle:'药学门诊',type:'小程序内新页面',
  localOnly:false,showLabel:true,hasPrep:true,showMissing:false,otherDrug:true,drug:'沙库巴曲缬沙坦钠片',prepName:'院内制剂示例',who:'药学部',dept:'门诊药房咨询',tel:'0XX-88XX 9511',hours:'工作日 08:00–17:30',second:true,dept2:'医院总机',tel2:'0XX-86XX 9000',hours2:'全天',mainPhone:true,
  questions:[{q:'门诊药房的电话是多少？',answer:'',faqType:'联系卡片',recommend:false,related:true},{q:'药学门诊怎么预约？',answer:'',faqType:'预约挂号',recommend:false,related:false},{q:'药房咨询窗口在哪里？',answer:'请前往门诊楼一层的药房咨询窗口。',faqType:'医院标准答复',recommend:false,related:false}],activeQuestion:0,allowRelated:true,notice:'',article:'高血压服药冷知识，药师总结 4 个关键点',video:'家里常备冠心病药物，过期千万别继续服用',showArticle:true,showVideo:true,tx:'扫码咨询 AI 药师',intro:'用药有疑问，随时问药师',channel:'药房取药窗口',theme:'blue',showArt:true,showCode:true,wayPharm:'院方小程序',wayBooking:'院方小程序',wayInternet:'院方小程序',
@@ -642,6 +745,7 @@ function choose(k){
  if(k==='config')k=previousConfig;if(!defaults[k])return;
  if(mainTabs[k])previousConfig=k;
  if(large)zoom(false);
+ previewWeek=0;
  mod=k;[part,scene]=defaults[k];backScene='';expanded=({dash:'start',H:'launch',Q:'launch',I:'launch',J:'data'})[k]||'';
  document.body.classList.remove('menuOpen');chrome();editor();window.scrollTo(0,0);
 }
@@ -703,7 +807,8 @@ function head(){
  return '<div class="status"><span>9:41</span><span class="signals"><i></i><i></i><i></i><i></i></span></div><div class="pnav"'+(scene==='menu'?' inert':'')+'><div class="p-left">'+left+'</div>'+mid+'<div class="p-right">••• <span>◉</span></div></div>'
 }
 function welcome(){
- return `<div class="welcome"><div class="hosp" title="${name()}">${brand()}<span>${name()}</span>${['rx','consult'].includes(scene)?'':icon('refresh')}</div><div class="hello"><h3>Hi，我是AI药师${nick()}</h3><p>${safe(greetingText(S.hello))}</p></div>${art(S.avatar,'heroImg '+(S.avatar==='girl'?'girl':''))}</div>`
+ const {avatar}=displayedPharmacist();
+ return `<div class="welcome"><div class="hosp" title="${name()}">${brand()}<span>${name()}</span>${['rx','consult'].includes(scene)?'':icon('refresh')}</div><div class="hello"><h3>Hi，我是AI药师${nick()}</h3><p>${safe(greetingText(S.hello))}</p></div>${art(avatar,'heroImg '+(avatar==='girl'?'girl':''))}</div>`
 }
 
 /* Lucide 1.8.0 (ISC, see phone-top.js). Feather icons: The MIT License (MIT) (for the icons listed above)
@@ -903,7 +1008,7 @@ function poster(){
  const p=part;
  if(p==='I01')return '<div class="paperMount"><div class="sheetSample"><h2>'+name()+' AI 数智人药师上线</h2><br>您好，我是 AI 药师'+nick()+'。'+safe(S.hello)+'<br><br>打开本院 AI 数智人药师，通过拍药盒、扫描条码或输入药品名称找到要咨询的药品。'+(S.paths.includes('一处方一码')?'<br><br>已接入一处方一码的单据可扫码查看处方中的药品。':'')+'<br><br><b>'+safe(S.intro)+'</b>'+note('公众号推文样稿，发布前核对接入情况。')+'</div></div>';
  
- return `<div class="paperMount"><div class="flyer ${p}" data-bg="${S.theme}"><div class="row">${brand()}${name()}</div><h2>${safe(S.tx)}</h2><p>${safe(S.intro)}</p>${S.showArt?art(S.avatar,'paperHero'):''}${S.showCode?'<div class="codebox">本院码<br>预留位置</div>':'<div style="height:160px"></div>'}<span class="closing">AI 药师${nick()}<br>${safe(S.channel)}</span></div></div>`
+ return `<div class="paperMount"><div class="flyer ${p}" data-bg="${S.theme}"><div class="row">${brand()}${name()}</div><h2>${safe(S.tx)}</h2><p>${safe(S.intro)}</p>${S.showArt?art(displayedPharmacist().avatar,'paperHero'):''}${S.showCode?'<div class="codebox">本院码<br>预留位置</div>':'<div style="height:160px"></div>'}<span class="closing">AI 药师${nick()}<br>${safe(S.channel)}</span></div></div>`
 }
 function fit(){
  if(!el("canvas"))return;
@@ -918,7 +1023,8 @@ function paint(){
  describeGreeting();
  const paper=scene==='paper';
  const names=Object.entries(scenes).filter(([n])=>n!=='paper'||mod==='I');
- el('stageHead').innerHTML='<strong>'+(paper?'物料预览':'实时预览')+'</strong><div class="stageTools"><select aria-label="预览画面" id="previewSelect">'+opts(names,scene)+'</select>'+button(ui(large?'fullscreen-exit':'fullscreen'),'previewLarge','','square','aria-label="'+(large?'退出放大':'放大预览')+'" title="'+(large?'退出放大':'放大预览')+'"')+'</div>';
+ const weekBadge=mod==='B'&&S.rotation?.enabled?`<span class="weekBadge">${weekLabels[previewWeek]}</span>`:'';
+ el('stageHead').innerHTML='<strong>'+(paper?'物料预览':'实时预览')+weekBadge+'</strong><div class="stageTools"><select aria-label="预览画面" id="previewSelect">'+opts(names,scene)+'</select>'+button(ui(large?'fullscreen-exit':'fullscreen'),'previewLarge','','square','aria-label="'+(large?'退出放大':'放大预览')+'" title="'+(large?'退出放大':'放大预览')+'"')+'</div>';
  const html=paper?poster():phoneMarkup();
  const m=el('mount');m.innerHTML=html;hydrate(m);el('caption').innerHTML=paper?paperNames[part]+' · 仅供预览':widthPicker()+'<span>示例数据</span>';fit();updateState()
 }
@@ -942,8 +1048,7 @@ function editFields(){
  return (locked?base.replace('id="f-name"','id="f-name" readonly'):base)+
  heading('首页展示',greetingFields())
  }
- if(mod==='B')return heading('药师形象',portraits()+hintLine('请选择本院可用的已训练形象。'))+
- heading('药师声音',voicePicker())
+ if(mod==='B')return pharmacistForm()
  if(mod==='C')return backgroundForm()
  if(mod==='D')return seg(['快捷入口','侧边栏'])+(part==='侧边栏'?heading('个人侧栏',toggle('上传说明书','upload')+toggle('积分商城','mall','小程序内显示为“兑换中心”。')+hintLine('隐藏入口后，已有记录和积分仍会保留。')):heading('底部快捷入口',shortcuts()))
  if(mod==='F'){
@@ -974,7 +1079,7 @@ function editFields(){
 
 const storeKey='pharmacist:local:hospital:'+location.pathname;
 const portable=({grade,campus,...data})=>withPresets(data);
-const stripped=data=>({...portable(data),activeQuestion:0});
+const stripped=data=>({...initial,...portable(data),activeQuestion:0});
 const same=(a,b)=>!!a&&!!b&&JSON.stringify(stripped(a))===JSON.stringify(stripped(b));
 const dirty=()=>!same(S,persisted?.draft||persisted?.published||saved.data||initial);
 function updateState(){
@@ -1035,6 +1140,9 @@ document.addEventListener('click',e=>{
  case 'tool':hint('此处仅预览入口，未接入实际业务');break;
  case 'jumpEdit':window.scrollTo(0,el('settings').getBoundingClientRect().top+window.scrollY-52);break;
  case 'jumpPreview':window.scrollTo(0,el('stage').getBoundingClientRect().top+window.scrollY-52);break;
+ case 'rotationMode':setRotation(v==='weekly');break;
+ case 'swapWeeks':S.rotation.slots.reverse();previewWeek=0;scene='home';editor(true);break;
+ case 'previewWeek':stopPreset();previewRotation(Number(v));break;
  case 'avatar':if(validPreset(pharmacistImages,v)){S.avatar=v;scene='home';editor(true)}break;
  case 'swatch':{const [k,x]=v.split('/');S[k]=x;scene=mod==='I'?'paper':part==='用药清单'?'rx':'home';editor(true);break}
  case 'bgDefault':S[v]=initial[v];scene=part==='用药清单'?'rx':'home';editor(true);break;
@@ -1109,6 +1217,11 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
  let t=e.target,d=t.dataset;
+ if(t.matches('select[data-week-voice]')&&S.rotation?.enabled){
+  if(!validPreset(pharmacistVoices,t.value))return;
+  const offset=Number(d.weekVoice);
+  stopPreset();weeklyPharmacist(offset).voice=t.value;previewRotation(offset);return
+ }
  if(t.matches('select[data-key],input[type=checkbox][data-key]'))return updateField(t);
  if(t.id==='questionPick'){S.activeQuestion=Number(t.value);scene='faq';editor(true);return}
  if(t.id==='previewSelect')return showScene(t.value);
@@ -1143,6 +1256,9 @@ function revealTab(){
  if(item&&wrap.clientWidth>0)wrap.scrollLeft=Math.max(0,item.offsetLeft+item.offsetWidth/2-wrap.clientWidth/2)
 }
 window.addEventListener('resize',fit);
+window.addEventListener('pageshow',refreshWeek);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshWeek()});
+refreshWeek();
 new ResizeObserver(revealTab).observe(el('modules'));
 new ResizeObserver(fit).observe(el('canvas'));
 choose(mod);
