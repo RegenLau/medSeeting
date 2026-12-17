@@ -71,46 +71,18 @@ SOFTWARE. -->
 .greetingHint.invalid{color:#bd3e34}.field [aria-invalid=true]{border-color:#da6962}
 @container (max-width:305px){.phone .welcome .hello{min-height:116px;padding-top:16px}.phone .welcome .heroImg.girl{height:152px}}
 
-
-.screen[data-theme=green]{
- --pill-fill:linear-gradient(115deg,#108274,#08786c);
- --hello-fill:linear-gradient(145deg,#e6f9f5,#c5efe5 40%,#c6ecee);
- --action:#087769;--action-fill:linear-gradient(110deg,#128575,#067164);
- --action-soft:#e2f7f1;--user-fill:#b8e9de;
- --star-color:hue-rotate(-85deg) saturate(.80) brightness(.83)
-}
-.screen[data-theme=purple]{
- --pill-fill:linear-gradient(115deg,#8560c9,#7650c6);
- --hello-fill:linear-gradient(145deg,#f1edff,#e2d8fb 40%,#dcdefc);
- --action:#7245bd;--action-fill:linear-gradient(110deg,#8055cd,#6e41b8);
- --action-soft:#f1e9ff;--user-fill:#dfcffc;
- --star-color:hue-rotate(25deg) saturate(.87)
-}
-.screen:is([data-theme=green],[data-theme=purple]){
- --welcome-title:#222b39;--welcome-copy:#465160;--caption-color:#5e6878
-}
-.screen:is([data-theme=green],[data-theme=purple]) .welcome .hosp{background:var(--pill-fill)}
-.screen:is([data-theme=green],[data-theme=purple]) .hello{background:var(--hello-fill)}
-.screen:is([data-theme=green],[data-theme=purple]) :is(.pbox,.question,.pinput,.pbar>button){
- box-shadow:inset 0 0 0 1px #20385208,0 3px 12px #213a5208
-}
-.screen .hello h3{color:var(--welcome-title,#353783)}
-.screen .hello p{color:var(--welcome-copy,#393b44)}
-.screen .drugs em{color:var(--action,#4737ff)}
-.screen .pbar svg,.screen .mono{color:var(--action,#5545ef)}
-.screen .guess>small,.screen .pnote{color:var(--caption-color,#63728a)}
-.screen .question img[data-art=star]{filter:var(--star-color,none)}
-.screen .bub{background:var(--user-fill,#cad6ff)}
-.screen .pbtn:not(.secondary){background:var(--action-fill,linear-gradient(115deg,#7268ff,#4d3bf1));color:#fff}
-.screen .pbtn.secondary{background:var(--action-soft,#f0efff);color:var(--action,#5245e2)}
-.screen .topics{background:var(--user-fill,#dce5f2)}
-.screen .drug em{background:var(--action,#398ae9)}
-.screen .dim{color:var(--caption-color,#747d8f)}
-.screen .notice{color:var(--welcome-copy,#526177)}
+.screen .hello h3{color:#353783}
+.screen .hello p{color:#393b44}
+.screen .drugs em{color:#4737ff}
+.screen .pbar svg,.screen .mono{color:#5545ef}
+.screen .guess>small,.screen .pnote{color:#63728a}
+.screen .pbtn:not(.secondary){color:#fff}
+.screen .pbtn.secondary{color:#5245e2}
+.screen .notice{color:#526177}
 /* 处方清单与单药咨询 */
 .screen:is([data-scene=rx],[data-scene=consult]){
- --rx-accent:var(--action,#594aff);
- --rx-primary:var(--action-fill,linear-gradient(106deg,#7363ff,#4d36f6));
+ --rx-accent:#594aff;
+ --rx-primary:linear-gradient(106deg,#7363ff,#4d36f6);
  --rx-label:clamp(12px,3.57cqw,14px);
  --rx-title:clamp(14px,4.08cqw,16px);
  --rx-gap:clamp(10px,4.32cqw,17px)
@@ -153,7 +125,7 @@ SOFTWARE. -->
 .rxConsult .rxPhoto{background:transparent}
 .rxConsult .rxPhoto img{height:auto}
 .rxBadge{margin-top:5px;width:fit-content;font-size:12px;line-height:26px;padding-inline:9px;border-radius:4px;background:#fcf0eb;color:#cd5940}
-.rxLeaflet{width:100%;display:flex;justify-content:flex-start;gap:9px;background:var(--action-soft,#f6f7fc);border-radius:6px;height:39px;padding:0 11px;font-size:var(--rx-title)}
+.rxLeaflet{width:100%;display:flex;justify-content:flex-start;gap:9px;background:#f6f7fc;border-radius:6px;height:39px;padding:0 11px;font-size:var(--rx-title)}
 .rxLeaflet .ic:first-child{color:var(--rx-accent);width:16px;height:16px}
 .rxLeaflet .ic:last-child{margin-left:auto;color:#606a7a}
 .guess.rxGuess{gap:12px;margin-top:14px}
@@ -229,7 +201,7 @@ SOFTWARE. -->
 .sideFeature small{display:block;width:fit-content;font-size:clamp(11px,3.05cqw,13px);margin-top:5px}
 .sideFeature img{position:absolute;right:4px;bottom:6px;width:clamp(32px,11cqw,43px)}
 .drawer .sideHistory{flex:1 0 auto;background:#fff;border-radius:12px;padding:20px 12px 0}
-.screen .sideHistory .newChat{display:flex;width:100%;background:var(--action-soft,#e4eaff);color:#171e2c;height:41px;border-radius:24px;font-size:14px}
+.screen .sideHistory .newChat{display:flex;width:100%;background:#e4eaff;color:#171e2c;height:41px;border-radius:24px;font-size:14px}
 .sideLogTitle{display:flex;align-items:center;justify-content:space-between;margin:22px 0 9px}
 .sideLogTitle b{font-size:16px;font-weight:600;color:#3b3e44}
 .sideLogTitle button{min-height:28px;color:#43464c}
@@ -435,43 +407,37 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <noscript>请使用支持 JavaScript 的浏览器打开本地原型。</noscript>
 <script>(()=>{
 const photoKeys=['campus','custom'];
-function softBackground(corner,edge,sky,middle,footer){
- return [
-  'radial-gradient(ellipse 56% 19% at 71% 13%,#ffffffc9,#ffffff00)',
-  'radial-gradient(ellipse 98% 35% at 0% 0%,'+corner+',transparent)',
-  'radial-gradient(ellipse 65% 28% at 105% 14%,'+edge+',transparent)',
-  'linear-gradient(180deg,'+sky+' 12%,'+middle+' 48%,#f8fafc 77%,'+footer+' 100%)'
- ].join(',');
-}
 const phoneBackgrounds={
  neutral:'#f1f4f6',
- blue:'linear-gradient(180deg,transparent 76%,#dfedff 82%),linear-gradient(148deg,#dae7fa,#e9f2ff 59%,#dfe7fc 81%)',
- green:softBackground('#b5ebdc','#b1e8ec','#dbf6f1','#f0f8f7','#e5f6f2'),
- purple:softBackground('#d8cdfa','#cdddfd','#eeeaff','#f5f4fb','#eeeafb')
+ blue:'linear-gradient(180deg,transparent 76%,#dfedff 82%),linear-gradient(148deg,#dae7fa,#e9f2ff 59%,#dfe7fc 81%)'
 };
+function backgroundOptions(key,data){
+ const options=key==='rxbg'?{neutral:'默认灰',blue:'浅蓝'}:{blue:'默认蓝'};
+ options.campus='医院实景';
+ if(data[key==='rxbg'?'rxCustomBg':'customBg'])options.custom='自有图片';
+ return options
+}
 function settingsKey(rx){return rx&&!S.unified?'rxbg':'bg'}
 function photoControls(k){
  const opacity=k==='rxbg'?'rxOpacity':'bgOpacity';
  return '<div class="photoControls">'+ft('院景显示强度')+'<input type="range" min="0" max="95" data-key="'+opacity+'" value="'+(S[opacity]??S.bgOpacity)+'" aria-label="院景显示强度"></div>'
 }
-function swatches(key,items){
- return '<div class="choices">'+items.map(k=>{
-  const name=key==='rxbg'&&k==='blue'?'浅蓝':styles[k][0];
-  const sample='<span class="swatch" data-source="'+key+'" data-bg="'+k+'"></span>';
-  return button(sample+name,'swatch',key+'/'+k,'choice',pressed(S[key]===k))
+function swatches(key,labels){
+ return '<div class="choices">'+Object.entries(labels).map(([value,name])=>{
+  const sample='<span class="swatch" data-source="'+key+'" data-bg="'+value+'"></span>';
+  return button(sample+name,'swatch',key+'/'+value,'choice',pressed(S[key]===value))
  }).join('')+'</div>'
 }
-function backgroundForm(internal){
+function backgroundForm(){
  const rx=part==='用药清单',key=settingsKey(rx);
  const shared=toggle('两个页面共用首页背景','unified',S.unified?'对话首页、用药清单和用药咨询使用同一背景。':'用药咨询沿用对话首页背景。开启后，用药清单也使用首页背景。');
  const custom=key==='rxbg'?'rxCustomBg':'customBg';
  const content=seg(['对话首页','用药清单'])+
- swatches(key,[...(key==='rxbg'?['neutral']:[]),'blue','campus','green','purple',...(S[custom]?['custom']:[])])+
+ swatches(key,backgroundOptions(key,S))+
  (photoKeys.includes(S[key])?photoControls(key):'')+
  '<div class="row backgroundUpload">'+pick('上传院景图片',custom)+link('恢复默认','bgDefault',key)+'</div>'+
  hintLine('院景图片显示在页面顶部，向下渐隐。请使用已获授权、未含患者信息的图片。');
- return '<div class="appearance">'+heading('显示设置',shared)+heading('页面背景',content,internal?(rx?'C01':'C02'):'')+
- (internal?heading('',link('查看背景与物料制作清单 '+icon('arrow'),'tab',2)):'')+'</div>';
+ return '<div class="appearance">'+heading('显示设置',shared)+heading('页面背景',content)+'</div>';
 }
 function themeMarkup(page){
  const key=settingsKey(page==='rx'),value=S[key];
@@ -486,9 +452,10 @@ function hydrateBackground(e) {
  if(photoKeys.includes(k)){
   const source=k==='campus'?urlOf('campus'):e.dataset.source==='rxbg'?S.rxCustomBg:S.customBg;
   if(source)e.style.backgroundImage='url("'+source+'")';
- }else if(styles[k]){
-  const isScreenChoice=e.dataset.source==='bg'||e.dataset.source==='rxbg';
-  e.style.background=isScreenChoice?phoneBackgrounds[k]:styles[k][1]
+ }else if(e.dataset.source==='theme'||e.classList.contains('flyer')){
+  e.style.background=paperBackgrounds[k]
+ }else{
+  e.style.background=phoneBackgrounds[k]
  }
 }
 
@@ -553,6 +520,9 @@ const validPreset=(items,value)=>items.some(([key])=>key===value);
 function withPresets({customHero,customVoice,localAudio,audio,aiKeyword,aiStyle, ...data}){
  data.rxOpacity??=data.bgOpacity;
  data.rxCustomBg??=data.rxbg==='custom'?data.customBg:'';
+ for(const key of ['bg','rxbg']){
+  if(!Object.hasOwn(backgroundOptions(key,data),data[key]))data[key]=initial[key];
+ }
  if(!validPreset(pharmacistImages,data.avatar))data.avatar=initial.avatar;
  if(!validPreset(pharmacistVoices,data.voice))data.voice=initial.voice;
  return data;
@@ -602,7 +572,11 @@ let S=withPresets({...clone(initial),...saved.data}),tab=0,mod=saved.module||'A'
 const faq=()=>S.questions[S.activeQuestion];
 const fieldOwner=k=>['q','answer','faqType','related','recommend'].includes(k)?faq():S;
 const scenes={home:'对话首页',rx:'用药清单',consult:'用药咨询',menu:'个人侧栏',medicine:'药品查询',shortage:'缺药登记',contact:'联系卡片',tel:'医院电话页',service:'在线药师',booking:'预约挂号',internet:'互联网医院',faq:'常见问题',knowledge:'科普栏目',ai:'AI 回答提示',paper:'物料样稿'};
-const styles={neutral:['默认灰',phoneBackgrounds.neutral],blue:['默认蓝','linear-gradient(145deg,#bbd3fc,#e5f1ff 70%,#d4e4fb)'],campus:['医院实景',''],green:['薄荷青','linear-gradient(132deg,#a5e1d8,#eaFAF6 67%,#d6eaff)'],purple:['浅藤紫','linear-gradient(135deg,#bcaeea,#f4efff 70%,#dce4ff)'],custom:['自有图片','']};
+const paperBackgrounds={
+ blue:'linear-gradient(145deg,#bbd3fc,#e5f1ff 70%,#d4e4fb)',
+ green:'linear-gradient(132deg,#a5e1d8,#eaFAF6 67%,#d6eaff)',
+ purple:'linear-gradient(135deg,#bcaeea,#f4efff 70%,#dce4ff)'
+};
 const sceneName=()=>scenes[scene];
 function urlOf(k){if(k==='customBg'||k==='customLogo'||k==='customCover')return S[k];return el('art-'+k)?.src||''}
 function hydrate(root){root.querySelectorAll('img[data-art]').forEach(im=>{let u=urlOf(im.dataset.art);if(u)im.src=u});root.querySelectorAll('[data-bg]').forEach(hydrateBackground)}
@@ -970,7 +944,7 @@ function editFields(){
  }
  if(mod==='B')return heading('药师形象',portraits()+hintLine('请选择本院可用的已训练形象。'))+
  heading('药师声音',voicePicker())
- if(mod==='C')return backgroundForm(false)
+ if(mod==='C')return backgroundForm()
  if(mod==='D')return seg(['快捷入口','侧边栏'])+(part==='侧边栏'?heading('个人侧栏',toggle('上传说明书','upload')+toggle('积分商城','mall','小程序内显示为“兑换中心”。')+hintLine('隐藏入口后，已有记录和积分仍会保留。')):heading('底部快捷入口',shortcuts()))
  if(mod==='F'){
   const x=seg(['联系电话','在线服务']);
@@ -991,7 +965,7 @@ function editFields(){
  }
  if(mod==='J')return heading('本院缺药登记','<div class="row spread"><span>暂未开通</span>'+requestLink('缺药登记')+'</div>'+note('开通后，患者可通过药品查询页或底部快捷入口登记需求。登记不代表承诺采购或到货。'))+heading('申请信息',field('登记接收部门','who',18)+toggle('希望接收本院目录外药品需求','otherDrug')+hintLine('以上信息用于准备开通申请。'))
  if(mod==='K')return seg(['图文管理','视频管理'])+(part==='图文管理'?heading('本院科普图文',toggle('展示本院图文','showArticle')+field('图文标题','article',44)+pick('上传图文封面','customCover')):heading('本院科普视频',toggle('展示本院视频','showVideo')+field('视频标题','video',44)+hintLine('仅预览视频卡片，不上传或播放实际视频。')))+heading('问答推荐',toggle('允许在问答中推荐','allowRelated')+link('管理常见问题 '+ui('right'),'route','G'))
- if(mod==='I')return heading('推广物料','<select aria-label="物料类型" id="materialType">'+opts(Object.entries(paperNames),part)+'</select>')+(part==='I01'?heading('推文内容',field('结尾引导语','intro',40)+hintLine('自动带入医院名称、数智人昵称和欢迎语。')):heading('素材内容',field('主标题','tx',22)+field('引导语','intro',40)+field('投放位置','channel',24)+swatches('theme',['blue','green','purple'])+toggle('使用本院数智人形象','showArt')+toggle('显示本院码占位','showCode')+note('样稿仅供预览。正式印刷前需替换为本院通用码并试扫。')))
+ if(mod==='I')return heading('推广物料','<select aria-label="物料类型" id="materialType">'+opts(Object.entries(paperNames),part)+'</select>')+(part==='I01'?heading('推文内容',field('结尾引导语','intro',40)+hintLine('自动带入医院名称、数智人昵称和欢迎语。')):heading('素材内容',field('主标题','tx',22)+field('引导语','intro',40)+field('投放位置','channel',24)+swatches('theme',{blue:'默认蓝',green:'薄荷青',purple:'浅藤紫'})+toggle('使用本院数智人形象','showArt')+toggle('显示本院码占位','showCode')+note('样稿仅供预览。正式印刷前需替换为本院通用码并试扫。')))
  if(mod==='Q')return heading('本院通用小程序码','<div class="row">'+brand()+name()+'</div>'+note('本地演示未连接正式小程序码服务。公开物料请使用本院通用码，切勿使用个人处方码。')+'<div class="gapTop">'+link('查看推广物料 '+ui('right'),'route','I')+'</div>')
  return seg(['公众号菜单接入','一处方一码','互联网医院'])+heading(part,`<p>${part==='一处方一码'?'由信息科核对处方号与本院标识，使用脱敏测试处方试扫，检查单药和多药展示。':part==='互联网医院'?'在本院互联网医院设置 AI 药师入口，确认进入的是本院小程序并检查返回路径。':'将本院小程序路径配置在公众号菜单，试点后从正式菜单检查医院名称与首页。'}</p>${requestLink(part+'对接','申请对接')}`)
 }
