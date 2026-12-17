@@ -64,7 +64,7 @@ dialog.cropDialog{max-width:min(580px,94vw)}
 .screen[data-theme=blue] .pnav .dim{color:#8e9bb1}
 @container (max-width:346px){.pnav .p-left{left:3px;gap:0}.pnav .p-left button{width:36px}.pnav{gap:12px}}
 .phone .dim{color:#747d8f}.pcontent{flex:1;min-height:0;padding:0 15px 16px;overflow:auto;scrollbar-width:thin;scrollbar-color:#7485bf54 transparent}.welcome{position:relative;padding-top:3px;margin-bottom:0}.welcome .hosp{background:linear-gradient(95deg,#5852ed,#7571fd);color:white;font-size:clamp(12px,3.9cqw,14px);border-radius:11px 11px 0 0;display:flex;gap:5px;align-items:center;width:fit-content;height:27px;padding:3px 7px}.hosp span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hosp .ic{width:14px;height:14px;flex:none;margin-left:auto;opacity:.72}.screen .welcome .hosp{width:64%}.welcome .hosp :is(.brand,.mono){width:20px;height:20px}.phone .brand,.phone .mono{width:19px;height:19px;flex:none;font-size:12px;background:white;border-radius:50%;color:#4945d9}.hello{background:linear-gradient(145deg,#e5f1ff,#d6dbff 32%,#d2e0fd 98%);padding:19px 12px 17px 15px;border-radius:0 12px 12px 12px;min-height:118px}.hello h3{margin-bottom:11px;font-weight:600}.heroImg{position:absolute;bottom:0;height:143px;object-position:center bottom;pointer-events:none}.pbox{border-radius:13px;background:white;padding:15px;margin-bottom:12px}.drugs,.prescription{margin-top:-12px;position:relative;background:#ffffffeb}
-.drugs{padding:20px 14px 24px;line-height:28px}
+.drugs{padding:20px 14px 24px;line-height:28px}.drugs.hasNotice{padding:0;overflow:hidden}.drugs.hasNotice .drugsMain{padding:20px 14px 18px}.drugNotice{background:linear-gradient(95deg,#5a61ff,#6d75ff);color:#fff;padding:9px 12px;font-size:clamp(11.5px,3.15cqw,12.5px);line-height:1.45;display:flex;align-items:flex-start;gap:7px}.drugNotice .ic{width:15px;height:15px;flex:none;margin-top:2px;opacity:.92}
 .screen[data-theme=blue] .drugs{background:#ffffffcd;border-radius:12px}
 .drugs b{font-size:clamp(16px,4.65cqw,18px);font-weight:600}
 .drugs small{font-size:clamp(12px,3.6cqw,14px);margin-left:7px;color:#262932}
@@ -463,6 +463,33 @@ dialog.linkDialog{max-width:min(540px,94vw)}
 .svcLinkMeta{min-width:0;overflow-wrap:anywhere;color:var(--sub)}
 .svcLinkMeta b{color:var(--ink);font-weight:500;margin-right:6px}
 .svcLinkMeta .warnTag{color:#9a5a00;font-weight:500}
+.recCard{border:1px solid #e6ebf3;border-radius:6px;background:#fafbfd;padding:11px 12px;margin-bottom:10px}
+.recCardHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.recCardHead b{font-size:13px;font-weight:600;color:var(--ink)}
+.recCardHead .row{gap:10px}
+.recCard .two{margin-bottom:0;gap:10px;grid-template-columns:138px minmax(0,1fr)}
+.recCard .field{margin-bottom:0}
+.recPreview{margin-top:14px;padding:11px 13px;border-radius:6px;background:#f5f7fc;border:1px solid #e6ebf5}
+.recPreview h3{font-size:12.5px;font-weight:600;color:var(--ink);margin:0 0 8px}
+.recPreviewItem{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;line-height:1.55;padding:4px 0;color:var(--ink)}
+.recPreviewItem+.recPreviewItem{border-top:1px solid #e8edf6}
+.recPreviewItem span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recSrc{font-size:11px;padding:1px 6px;border-radius:3px;white-space:nowrap;flex:none;background:#e8eef9;color:#4f6282}
+.recSrc.custom{background:#e4f6ef;color:#14715e}
+.recSrc.faq{background:#edeaff;color:#5549c4}
+.faqSheetMask{position:absolute;inset:0;z-index:6;background:#101a2e66;border-radius:inherit}
+.faqSheet{position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:66%;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #1525462b;display:flex;flex-direction:column;padding:10px 0 22px}
+.faqSheetHandle{width:36px;height:4px;border-radius:99px;background:#d6dce8;margin:0 auto 10px;flex:none}
+.faqSheetHead{display:flex;align-items:center;justify-content:space-between;padding:0 16px 10px;border-bottom:1px solid #eef1f6;flex:none}
+.faqSheetHead b{font-size:15px;font-weight:600;color:#1d2129;display:block}
+.faqSheetHead small{font-size:12px;color:#6c778b;display:block;margin-top:2px}
+.faqSheetHead .sheetClose{width:28px;height:28px;border-radius:50%;background:#f2f4f8;color:#5c687a;padding:0;flex:none}
+.faqSheetHead .sheetClose .ic{width:15px;height:15px}
+.faqSheetBody{overflow-y:auto;padding:4px 12px 6px;scrollbar-width:thin}
+.faqSheetItem{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 8px;border-bottom:1px solid #f0f2f7;text-align:left;font-size:14px;line-height:1.45;color:#1f2738;border-radius:6px}
+.faqSheetItem:last-child{border-bottom:0}
+.faqSheetItem:hover{background:#f3f7ff;color:#2f54eb}
+.faqSheetItem .ic{width:15px;height:15px;color:#9aa4b5;flex:none}
 .weekBadge{font-size:12px;color:var(--accent);background:var(--tint);border-radius:3px;padding:1px 6px;font-weight:400}
 #stageHead{container-type:inline-size}
 #stageHead strong{min-width:0}
@@ -997,19 +1024,62 @@ const shortcutDefs=[
  {id:'我的药箱',type:'builtin',scene:'medicine',action:'tool',img:'med'},
  {id:'用药提醒',type:'builtin',scene:'rx',action:'tool',img:'clock'},
  {id:'相互作用',type:'builtin',scene:'ai',action:'tool',badge:'interact'},
+ {id:'医院问答',type:'faq',scene:'home',action:'openFaqSheet',badge:'hospFaq'},
  {id:'在线药师',type:'custom',scene:'service',action:'screen',badge:'pharmacist',svcKey:'online',wayKey:'wayPharm'},
  {id:'预约挂号',type:'custom',scene:'booking',action:'screen',badge:'booking',svcKey:'booking',wayKey:'wayBooking'},
  {id:'互联网医院',type:'custom',scene:'internet',action:'screen',badge:'internet',svcKey:'internet',wayKey:'wayInternet'},
  {id:'缺药登记',type:'custom',scene:'shortage',action:'screen',badge:'shortage',svcKey:'showMissing',wayKey:'wayShortage'}
 ];
 const shortcutMap=Object.fromEntries(shortcutDefs.map(d=>[d.id,d]));
+const defaultHomePrompts=['阿司匹林肠溶片怎么吃？','布洛芬和头孢能一起吃吗？','降压药应该早上吃还是晚上吃？'];
 const shortcutSvgs={
  interact:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#7c5cff"/><path d="M7.5 14.5 13 9a3.1 3.1 0 1 1 4.4 4.4l-5.5 5.5a3.1 3.1 0 1 1-4.4-4.4Z" fill="none" stroke="#fff" stroke-width="1.9"/><path d="M10.2 11.8 14.6 16.2" stroke="#fff" stroke-width="1.9"/><circle cx="7.5" cy="7.5" r="2" fill="#e9d8ff"/></svg>',
+ hospFaq:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#6366f1"/><path d="M5.8 7.5a2 2 0 0 1 2-2h8.4a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2H11l-3.6 2.6v-2.6h-.6a1 1 0 0 1-1-1V7.5Z" fill="#fff"/><path d="M10.3 9.7c.2-1 1-1.5 1.8-1.5 1 0 1.7.6 1.7 1.5 0 .7-.4 1.1-1.1 1.5-.5.3-.7.6-.7 1.1" fill="none" stroke="#6366f1" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="14.3" r="1" fill="#6366f1"/></svg>',
  pharmacist:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#18a589"/><circle cx="12" cy="8.7" r="3" fill="#fff"/><path d="M6.4 18.2c.6-2.9 2.7-4.5 5.6-4.5s5 1.6 5.6 4.5" fill="#fff"/><path d="M11.2 16.2h1.6m-.8-.8V17" stroke="#18a589" stroke-width="1.5" stroke-linecap="round"/></svg>',
  booking:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#3b74ff"/><rect x="5.5" y="7" width="13" height="11.5" rx="2.2" fill="#fff"/><path d="M8.5 5v3.2M15.5 5v3.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9 13.4 11.2 15.5 15.4 11.3" fill="none" stroke="#3b74ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  internet:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#2f8cf7"/><rect x="5.8" y="6" width="12.4" height="12.5" rx="2" fill="#fff"/><path d="M12 8.7v5.2M9.4 11.3h5.2" stroke="#2f8cf7" stroke-width="2" stroke-linecap="round"/><rect x="10.2" y="15.5" width="3.6" height="3" rx=".7" fill="#2f8cf7"/></svg>',
  shortage:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#f37b3b"/><rect x="6.5" y="5.5" width="11" height="13" rx="2" fill="#fff"/><path d="M9.2 9.4h5.6M9.2 12.6h3.2M14.8 14.8h2.8M16.2 13.4v2.8" stroke="#f37b3b" stroke-width="1.8" stroke-linecap="round"/></svg>'
 };
+function validFaqs(data=S){
+ return (data.questions||[]).map((f,index)=>({...f,index})).filter(f=>String(f?.q||'').trim()&&(f.faqType!=='医院标准答复'||String(f?.answer||'').trim()));
+}
+function normalizeHomeRecs(rawRecs,questions){
+ const list=[];
+ if(Array.isArray(rawRecs)){
+  for(const item of rawRecs.slice(0,3)){
+   if(!item||typeof item!=='object')continue;
+   if(item.mode==='faq'){
+    const idx=Number(item.faqIndex);
+    if(Number.isInteger(idx)&&idx>=0&&idx<questions.length)list.push({mode:'faq',q:'',faqIndex:idx});
+   }else{
+    list.push({mode:'ai',q:String(item.q||'').slice(0,36),faqIndex:0});
+   }
+  }
+ }else if(Array.isArray(questions)){
+  questions.forEach((f,idx)=>{if(f?.recommend&&list.length<3)list.push({mode:'faq',q:'',faqIndex:idx})});
+ }
+ return list;
+}
+function resolvedHomeRecs(data=S){
+ const out=[],seen=new Set();
+ for(const rec of (data.homeRecs||[])){
+  if(out.length>=3)break;
+  if(rec.mode==='faq'){
+   const f=data.questions?.[rec.faqIndex];
+   const text=String(f?.q||'').trim();
+   const ok=text&&(f.faqType!=='医院标准答复'||String(f?.answer||'').trim());
+   if(ok&&!seen.has(text)){seen.add(text);out.push({q:text,mode:'faq',faqIndex:rec.faqIndex,source:'医院问答'})}
+  }else{
+   const text=String(rec.q||'').trim();
+   if(text&&!seen.has(text)){seen.add(text);out.push({q:text,mode:'ai',source:'医院自定义'})}
+  }
+ }
+ for(const text of defaultHomePrompts){
+  if(out.length>=3)break;
+  if(!seen.has(text)){seen.add(text);out.push({q:text,mode:'ai',source:'平台默认'})}
+ }
+ return out;
+}
 function shortcutIcon(id){
  const def=shortcutMap[id];
  if(!def)return '';
@@ -1037,13 +1107,14 @@ function normalizeShortcutLinks(raw){
 function isLinkConfigured(id,data=S){
  const def=shortcutMap[id];
  if(!def||def.type==='builtin')return true;
+ if(def.type==='faq')return validFaqs(data).length>0;
  const cfg=data.shortcutLinks?.[id];
  if(!cfg)return false;
  return cfg.target==='h5'?/^https:\/\/\S+/i.test(cfg.url.trim()):/^wx[a-zA-Z0-9]{6,}$/.test(cfg.appId.trim());
 }
 function isShortcutActive(id,data=S){return (data.shortcuts||[]).includes(id)}
 function isShortcutReady(id,data=S){return isShortcutActive(id,data)&&isLinkConfigured(id,data)}
-function pendingShortcuts(data=S){return (data.shortcuts||[]).filter(id=>shortcutMap[id]?.type==='custom'&&!isLinkConfigured(id,data))}
+function pendingShortcuts(data=S){return (data.shortcuts||[]).filter(id=>{const def=shortcutMap[id];return def&&def.type!=='builtin'&&!isLinkConfigured(id,data)})}
 function linkSummary(id,data=S){
  const cfg=data.shortcutLinks?.[id];
  if(!isLinkConfigured(id,data))return '未配置跳转链接';
@@ -1156,6 +1227,11 @@ function withPresets({customHero,customVoice,localAudio,audio,aiKeyword,aiStyle,
  data.voices=normalizeVoices(data.voices,data.avatar,data.voice,validPlan);
  data.voice=data.voices[data.avatar];
  data.rotation=normalizeRotation(data.rotation,data.voices);
+ data.questions=Array.isArray(data.questions)?data.questions.map(f=>({q:String(f?.q||''),answer:String(f?.answer||''),faqType:['联系卡片','医院标准答复','预约挂号'].includes(f?.faqType)?f.faqType:'医院标准答复',recommend:!!f?.recommend,related:!!f?.related})):clone(initial.questions);
+ data.activeQuestion=data.questions.length?Math.min(Math.max(0,Number(data.activeQuestion)||0),data.questions.length-1):0;
+ data.homeRecs=normalizeHomeRecs(data.homeRecs,data.questions);
+ if(typeof data.noticeOn!=='boolean')data.noticeOn=!!String(data.notice||'').trim();
+ data.notice=String(data.notice??'');
  data.shortcutLinks=normalizeShortcutLinks(data.shortcutLinks);
  const seenShort=new Set();
  data.shortcuts=(Array.isArray(data.shortcuts)?data.shortcuts:initial.shortcuts).filter(k=>{
@@ -1260,14 +1336,15 @@ const initial={
  name:'首都医科大学宣武医院',logo:'logo',nick:'宣萱',avatar:'heroRaw0',voice:'Huihui',voices:{heroRaw0:'Huihui',girl:'Yaoyao',heroMale0:'Kangkang'},rotation:null,hello:'24小时在线，为你解答用药疑问，守护用药安全～',
  bg:'blue',rxbg:'neutral',bgOpacity:48,unified:false,upload:true,mall:true,shortcuts:['我的处方','我的药箱','用药提醒','相互作用'],shortcutLinks:{在线药师:{target:'miniprogram',appId:'',path:'',url:''},预约挂号:{target:'miniprogram',appId:'',path:'',url:''},互联网医院:{target:'miniprogram',appId:'',path:'',url:''},缺药登记:{target:'miniprogram',appId:'',path:'',url:''}},online:false,booking:false,internet:false,pharmacist:'工作日 08:00–17:00',bookingTitle:'药学门诊',type:'小程序内新页面',
  localOnly:false,showLabel:true,hasPrep:true,showMissing:false,otherDrug:true,drug:'沙库巴曲缬沙坦钠片',prepName:'院内制剂示例',who:'药学部',dept:'门诊药房咨询',tel:'0XX-88XX 9511',hours:'工作日 08:00–17:30',second:true,dept2:'医院总机',tel2:'0XX-86XX 9000',hours2:'全天',mainPhone:true,
- questions:[{q:'门诊药房的电话是多少？',answer:'',faqType:'联系卡片',recommend:false,related:true},{q:'药学门诊怎么预约？',answer:'',faqType:'预约挂号',recommend:false,related:false},{q:'药房咨询窗口在哪里？',answer:'请前往门诊楼一层的药房咨询窗口。',faqType:'医院标准答复',recommend:false,related:false}],activeQuestion:0,allowRelated:true,notice:'',article:'高血压服药冷知识，药师总结 4 个关键点',video:'家里常备冠心病药物，过期千万别继续服用',showArticle:true,showVideo:true,tx:'扫码咨询 AI 药师',intro:'用药有疑问，随时问药师',channel:'药房取药窗口',theme:'blue',showArt:true,showCode:true,wayPharm:'院方小程序',wayBooking:'院方小程序',wayInternet:'院方小程序',wayShortage:'院方小程序',
+ questions:[{q:'门诊药房的电话是多少？',answer:'',faqType:'联系卡片',recommend:false,related:true},{q:'药学门诊怎么预约？',answer:'',faqType:'预约挂号',recommend:false,related:false},{q:'药房咨询窗口在哪里？',answer:'请前往门诊楼一层的药房咨询窗口。',faqType:'医院标准答复',recommend:false,related:false}],activeQuestion:0,homeRecs:[],noticeOn:true,notice:'平台药品信息不代表本院药品目录及实际在售情况。',allowRelated:true,article:'高血压服药冷知识，药师总结 4 个关键点',video:'家里常备冠心病药物，过期千万别继续服用',showArticle:true,showVideo:true,tx:'扫码咨询 AI 药师',intro:'用药有疑问，随时问药师',channel:'药房取药窗口',theme:'blue',showArt:true,showCode:true,wayPharm:'院方小程序',wayBooking:'院方小程序',wayInternet:'院方小程序',wayShortage:'院方小程序',
  paths:['本院通用小程序码','公众号菜单接入'],requests:{},qr:'本院码',customLogo:'',customBg:'',customCover:'',tagText:'院内药',inputRef:'',sceneScope:'对话首页'
 };
 const clone=x=>JSON.parse(JSON.stringify(x));
 let S=withPresets({...clone(initial),...saved.data}),tab=0,mod=saved.module||'A',part=saved.part||'default',scene=saved.scene||'home',lastId=saved.lastId||'',backScene='',noticeTimer,lastText='',filter={module:'',state:'',owner:'',search:''};
-const faq=()=>S.questions[S.activeQuestion];
+const faq=()=>S.questions[S.activeQuestion]||{q:'',answer:'',faqType:'医院标准答复',recommend:false,related:false};
 const fieldOwner=k=>['q','answer','faqType','related','recommend'].includes(k)?faq():S;
-const scenes={home:'对话首页',rx:'用药清单',consult:'用药咨询',menu:'个人侧栏',medicine:'药品查询',shortage:'缺药登记',contact:'联系卡片',tel:'医院电话页',service:'在线药师',booking:'预约挂号',internet:'互联网医院',faq:'常见问题',knowledge:'科普栏目',ai:'AI 回答提示',paper:'物料样稿'};
+let faqSheetOpen=false,activeAiPrompt='我在哪里查看用药指导？';
+const scenes={home:'对话首页',rx:'用药清单',consult:'用药咨询',menu:'个人侧栏',medicine:'药品查询',shortage:'缺药登记',contact:'联系卡片',tel:'医院电话页',service:'在线药师',booking:'预约挂号',internet:'互联网医院',faq:'医院问答',knowledge:'科普栏目',ai:'AI 回答提示',paper:'物料样稿'};
 const paperBackgrounds={
  blue:'linear-gradient(145deg,#bbd3fc,#e5f1ff 70%,#d4e4fb)',
  green:'linear-gradient(132deg,#a5e1d8,#eaFAF6 67%,#d6eaff)',
@@ -1293,8 +1370,9 @@ function enabled(t){return isShortcutReady(t)}
 
 function faqList(){
  const i=S.activeQuestion;
+ if(!S.questions.length)return '<div class="faqBox"><p class="sub">暂无医院问答，点击下方添加一条。</p><div class="row">'+button('＋ 添加问题','newQ','','link')+'</div></div>';
  const items=S.questions.map((f,n)=>[String(n),(n+1)+'　'+(f.q.trim()||'未命名问题')]).map(([n,t])=>[n,t.length>28?t.slice(0,26)+'…':t]);
- return '<div class="faqBox"><select id="questionPick" aria-label="选择要编辑的问题">'+opts(items,String(i))+'</select><div class="row">'+button('＋ 添加问题','newQ','','link')+button(icon('up')+'上移','shiftQ',-1,'link',i?'':'disabled')+button(icon('down')+'下移','shiftQ',1,'link',i<S.questions.length-1?'':'disabled')+button('移除','askDrop','','link',items.length>1?'':'disabled')+'</div></div>';
+ return '<div class="faqBox"><select id="questionPick" aria-label="选择要编辑的问题">'+opts(items,String(i))+'</select><div class="row">'+button('＋ 添加问题','newQ','','link')+button(icon('up')+'上移','shiftQ',-1,'link',i?'':'disabled')+button(icon('down')+'下移','shiftQ',1,'link',i<S.questions.length-1?'':'disabled')+button('移除','askDrop','','link')+'</div></div>';
 }
 
 const library={"home": "<path d=\"M7 17 24 7l17 10v24H7V17Z\"/><path d=\"M20 28h8v13h-8V28Z\"/>", "align-left": "<path d=\"M44 9H4m36 20H4m21-10H4m21 20H4\"/>", "file": "<path d=\"M16 21h16m-16 8h10m11 13H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h21l7 7v27a2 2 0 0 1-2 2Z\"/>", "down": "<path d=\"M39.6 17.443 24.043 33 8.487 17.443\"/>", "right": "<path d=\"m16 39.513 15.556-15.557L16 8.4\"/>", "left": "<path d=\"M32 8.4 16.444 23.956 32 39.513\"/>", "up": "<path d=\"M39.6 30.557 24.043 15 8.487 30.557\"/>", "fullscreen": "<path d=\"M42 17V9a1 1 0 0 0-1-1h-8M6 17V9a1 1 0 0 1 1-1h8m27 23v8a1 1 0 0 1-1 1h-8M6 31v8a1 1 0 0 0 1 1h8\"/>", "fullscreen-exit": "<path d=\"M35 6v8a1 1 0 0 0 1 1h8M13 6v8a1 1 0 0 1-1 1H4m31 27v-8a1 1 0 0 1 1-1h8m-31 9v-8a1 1 0 0 0-1-1H4\"/>", "settings": "<path d=\"M18.797 6.732A1 1 0 0 1 19.76 6h8.48a1 1 0 0 1 .964.732l1.285 4.628a1 1 0 0 0 1.213.7l4.651-1.2a1 1 0 0 1 1.116.468l4.24 7.344a1 1 0 0 1-.153 1.2L38.193 23.3a1 1 0 0 0 0 1.402l3.364 3.427a1 1 0 0 1 .153 1.2l-4.24 7.344a1 1 0 0 1-1.116.468l-4.65-1.2a1 1 0 0 0-1.214.7l-1.285 4.628a1 1 0 0 1-.964.732h-8.48a1 1 0 0 1-.963-.732L17.51 36.64a1 1 0 0 0-1.213-.7l-4.65 1.2a1 1 0 0 1-1.116-.468l-4.24-7.344a1 1 0 0 1 .153-1.2L9.809 24.7a1 1 0 0 0 0-1.402l-3.364-3.427a1 1 0 0 1-.153-1.2l4.24-7.344a1 1 0 0 1 1.116-.468l4.65 1.2a1 1 0 0 0 1.213-.7l1.286-4.628Z\"/><path d=\"M30 24a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z\"/>", "search": "<path d=\"M33.072 33.071c6.248-6.248 6.248-16.379 0-22.627-6.249-6.249-16.38-6.249-22.628 0-6.248 6.248-6.248 16.379 0 22.627 6.248 6.248 16.38 6.248 22.628 0Zm0 0 8.485 8.485\"/>", "notification": "<path d=\"M24 9c7.18 0 13 5.82 13 13v13H11V22c0-7.18 5.82-13 13-13Zm0 0V4M6 35h36m-25 7h14\"/>", "apps": "<path d=\"M7 7h13v13H7zM28 7h13v13H28zM7 28h13v13H7zM28 28h13v13H28z\"/>", "wechat": "<path d=\"M32.09 16.362a14.39 14.39 0 0 0-6.927 1.716 13.087 13.087 0 0 0-5.008 4.676 11.936 11.936 0 0 0-1.856 6.473c.01 1.137.185 2.273.517 3.36h-1.505a26.653 26.653 0 0 1-4.766-.593l-.925-.166-5.665 2.93 1.55-4.848C3.179 26.783 1.018 23.077 1 18.792a11.951 11.951 0 0 1 2.188-6.927 14.943 14.943 0 0 1 5.938-5.027 18.579 18.579 0 0 1 8.248-1.837A18.82 18.82 0 0 1 24.8 6.506a16.863 16.863 0 0 1 5.893 4.128 11.963 11.963 0 0 1 2.992 5.817 17.922 17.922 0 0 0-1.595-.09Zm-20.152-.414a2.167 2.167 0 0 0 1.505-.471c.405-.378.62-.908.593-1.46a1.881 1.881 0 0 0-.592-1.46 2.025 2.025 0 0 0-1.506-.535 2.778 2.778 0 0 0-1.67.535c-.454.323-.728.849-.728 1.401a1.708 1.708 0 0 0 .727 1.523 2.925 2.925 0 0 0 1.671.467ZM47 28.99a9.573 9.573 0 0 1-1.59 5.193c-1.128 1.6-2.52 3-4.129 4.128l1.258 4.129-4.51-2.413h-.243a20.758 20.758 0 0 1-4.6.76 15.538 15.538 0 0 1-7.03-1.59 13.089 13.089 0 0 1-5.008-4.313 10.501 10.501 0 0 1-1.838-5.939 10.29 10.29 0 0 1 1.838-5.92c1.266-1.847 3-3.334 5.008-4.313a15.579 15.579 0 0 1 7.03-1.59 14.919 14.919 0 0 1 6.761 1.59 13.286 13.286 0 0 1 5.09 4.312 10.004 10.004 0 0 1 1.94 5.966H47ZM23.407 11.955a2.77 2.77 0 0 0-1.747.534 1.65 1.65 0 0 0-.76 1.46c-.017.584.27 1.146.76 1.46.498.36 1.1.544 1.716.535a2.083 2.083 0 0 0 1.505-.472c.368-.404.561-.925.534-1.46a1.834 1.834 0 0 0-.534-1.532 1.887 1.887 0 0 0-1.532-.534h.063v.009h-.005Zm5.256 15.03a2.016 2.016 0 0 0 1.46-.498c.332-.288.525-.7.534-1.137a1.612 1.612 0 0 0-.534-1.136 2.062 2.062 0 0 0-1.46-.499 1.58 1.58 0 0 0-1.092.499c-.305.296-.49.71-.498 1.136.009.427.184.84.498 1.137.288.305.679.48 1.092.499Zm8.953 0a2.016 2.016 0 0 0 1.46-.498c.332-.288.525-.7.534-1.137a1.558 1.558 0 0 0-.593-1.136 2.12 2.12 0 0 0-1.401-.499 1.493 1.493 0 0 0-1.092.499c-.305.296-.49.71-.498 1.136.009.427.184.84.498 1.137.279.305.674.49 1.092.499Z\" fill=\"currentColor\" stroke=\"none\"/>", "book": "<path d=\"M24 13 7 7v28l17 6 17-6V7l-17 6Zm0 0v27.5M29 18l7-2.5M29 25l7-2.5M29 32l7-2.5M19 18l-7-2.5m7 9.5-7-2.5m7 9.5-7-2.5\"/>", "qrcode": "<path d=\"M24 30v4m0 3v6m19-19h-6m-3 0h-4M7 7h17v17H7V7Zm0 25h9v9H7v-9Zm25 0h9v9h-9v-9Zm0-25h9v9h-9V7Zm-18 7h3v3h-3v-3Z\"/>", "list": "<path d=\"M13 24h30M5 12h4m4 24h30M13 12h30M5 24h4M5 36h4\"/>", "mobile": "<path d=\"M17 14h14m6.125 28h-26.25C9.839 42 9 41.105 9 40V8c0-1.105.84-2 1.875-2h26.25C38.16 6 39 6.895 39 8v32c0 1.105-.84 2-1.875 2ZM22 33a2 2 0 1 1 4 0 2 2 0 0 1-4 0Z\"/><circle cx=\"24\" cy=\"33\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/>", "close": "<path d=\"M9.857 9.858 24 24m0 0 14.142 14.142M24 24 38.142 9.858M24 24 9.857 38.142\"/>", "export": "<path d=\"M31.928 33.072 41 24.002l-9.072-9.072M16.858 24h24M31 41H7V7h24\"/>", "save": "<path d=\"M21 13v9m18 20H9a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h22.55a1 1 0 0 1 .748.336l7.45 8.38a1 1 0 0 1 .252.664V41a1 1 0 0 1-1 1ZM14 6h14v15a1 1 0 0 1-1 1H15a1 1 0 0 1-1-1V6Z\"/>", "upload": "<path d=\"M14.93 17.071 24.001 8l9.071 9.071m-9.07 16.071v-25M40 35v6H8v-6\"/>", "download": "<path d=\"m33.072 22.071-9.07 9.071-9.072-9.07M24 5v26m16 4v6H8v-6\"/>", "eye": "<path clip-rule=\"evenodd\" d=\"M24 37c6.627 0 12.627-4.333 18-13-5.373-8.667-11.373-13-18-13-6.627 0-12.627 4.333-18 13 5.373 8.667 11.373 13 18 13Z\"/><path d=\"M29 24a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z\"/>", "refresh": "<path d=\"M38.837 18C36.463 12.136 30.715 8 24 8 15.163 8 8 15.163 8 24s7.163 16 16 16c7.455 0 13.72-5.1 15.496-12M40 8v10H30\"/>", "check": "<path d=\"M41.678 11.05 19.05 33.678 6.322 20.95\"/>", "check-circle": "<path d=\"m15 22 7 7 11.5-11.5M42 24c0 9.941-8.059 18-18 18S6 33.941 6 24 14.059 6 24 6s18 8.059 18 18Z\"/>", "info-circle": "<path d=\"M24 20v14m0-16v-4m18 10c0 9.941-8.059 18-18 18S6 33.941 6 24 14.059 6 24 6s18 8.059 18 18Z\"/>", "more": "<path d=\"M38 25v-2h2v2h-2ZM23 25v-2h2v2h-2ZM8 25v-2h2v2H8Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M38 25v-2h2v2h-2ZM23 25v-2h2v2h-2ZM8 25v-2h2v2H8Z\"/>", "edit": "<path d=\"m30.48 19.038 5.733-5.734a1 1 0 0 0 0-1.414l-5.586-5.586a1 1 0 0 0-1.414 0l-5.734 5.734m7 7L15.763 33.754a1 1 0 0 1-.59.286l-6.048.708a1 1 0 0 1-1.113-1.069l.477-6.31a1 1 0 0 1 .29-.631l14.7-14.7m7 7-7-7M6 42h36\"/>", "plus": "<path d=\"M5 24h38M24 5v38\"/>", "lock": "<rect x=\"7\" y=\"21\" width=\"34\" height=\"20\" rx=\"1\"/><path d=\"M15 21v-6a9 9 0 1 1 18 0v6M24 35v-8\"/>", "menu-fold": "<path d=\"M42 11H6M42 24H22M42 37H6M13.66 26.912l-4.82-3.118 4.82-3.118v6.236Z\"/>", "menu-unfold": "<path d=\"M6 11h36M22 24h20M6 37h36M8 20.882 12.819 24 8 27.118v-6.236Z\"/>", "menu": "<path d=\"M5 10h38M5 24h38M5 38h38\"/>", "drag-dot-vertical": "<path d=\"M17 8h2v2h-2V8ZM17 23h2v2h-2v-2ZM17 38h2v2h-2v-2ZM29 8h2v2h-2V8ZM29 23h2v2h-2v-2ZM29 38h2v2h-2v-2Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M17 8h2v2h-2V8ZM17 23h2v2h-2v-2ZM17 38h2v2h-2v-2ZM29 8h2v2h-2V8ZM29 23h2v2h-2v-2ZM29 38h2v2h-2v-2Z\"/>", "arrow-left": "<path d=\"M20.272 11.27 7.544 23.998l12.728 12.728M43 24H8.705\"/>", "question-circle": "<path d=\"M42 24c0 9.941-8.059 18-18 18S6 33.941 6 24 14.059 6 24 6s18 8.059 18 18Z\"/><path d=\"M24.006 31v4.008m0-6.008L24 28c0-3 3-4 4.78-6.402C30.558 19.195 28.288 15 23.987 15c-4.014 0-5.382 2.548-5.388 4.514v.465\"/>", "link": "<path d=\"m14.1 25.414-4.95 4.95a6 6 0 0 0 8.486 8.485l8.485-8.485a6 6 0 0 0 0-8.485m7.779.707 4.95-4.95a6 6 0 1 0-8.486-8.485l-8.485 8.485a6 6 0 0 0 0 8.485\"/>", "robot": "<path d=\"M18 26h1v1h-1v-1ZM29 26h1v1h-1v-1Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M24 7v6m0-6h5m-5 0h-5M3 21v11m36 8H9V13h30v29m6-21v11m-27-6h1v1h-1v-1Zm11 0h1v1h-1v-1Z\"/>", "phone": "<path d=\"M6.707 34.284a1 1 0 0 1 0-1.414l5.657-5.657a1 1 0 0 1 1.414 0l4.95 4.95s3.535-1.414 7.778-5.657c4.243-4.243 5.657-7.778 5.657-7.778l-4.95-4.95a1 1 0 0 1 0-1.414l5.657-5.657a1 1 0 0 1 1.414 0l6.01 6.01s3.183 7.425-8.485 19.092c-11.667 11.668-19.092 8.485-19.092 8.485l-6.01-6.01Z\"/>", "user": "<path d=\"M7 37c0-4.97 4.03-8 9-8h16c4.97 0 9 3.03 9 8v3a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-3Z\"/><circle cx=\"24\" cy=\"15\" r=\"8\"/>", "image": "<path d=\"m24 33 9-9v9h-9Zm0 0-3.5-4.5L17 33h7Zm15 8H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h30a2 2 0 0 1 2 2v30a2 2 0 0 1-2 2ZM15 15h2v2h-2v-2Z\"/><path d=\"M33 33v-9l-9 9h9ZM23.5 33l-3-4-3 4h6ZM15 15h2v2h-2z\" fill=\"currentColor\" stroke=\"none\"/>", "customer-service": "<path d=\"M11 31V20c0-7.18 5.82-13 13-13s13 5.82 13 13v8c0 5.784-3.778 10.686-9 12.373m0 0A12.99 12.99 0 0 1 24 41h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2.373Zm0 0V41m9-20h3a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-3v-8Zm-26 0H8a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3v-8Z\"/>", "layout": "<path d=\"M19 40V8m23 2a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v28a2 2 0 0 0 2 2h32a2 2 0 0 0 2-2V10Z\"/>", "desktop": "<path d=\"M24 32v8m0 0h-9m9 0h9M7 32h34a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v22a1 1 0 0 0 1 1Z\"/>", "history": "<path d=\"M6 24c0-9.941 8.059-18 18-18s18 8.059 18 18-8.059 18-18 18c-6.26 0-11.775-3.197-15-8.047M6 24l-.5-.757h1L6 24Zm26 2h-9v-9\"/>", "delete": "<path d=\"M5 11h5.5m0 0v29a1 1 0 0 0 1 1h25a1 1 0 0 0 1-1V11m-27 0H16m21.5 0H43m-5.5 0H32m-16 0V7h16v4m-16 0h16M20 18v15m8-15v15\"/>", "swap": "<path d=\"M5 17h35.586c.89 0 1.337-1.077.707-1.707L33 7M43 31H7.414c-.89 0-1.337 1.077-.707 1.707L15 41\"/>", "location": "<circle cx=\"24\" cy=\"19\" r=\"5\"/><path d=\"M39 20.405C39 28.914 24 43 24 43S9 28.914 9 20.405C9 11.897 15.716 5 24 5c8.284 0 15 6.897 15 15.405Z\"/>"};
@@ -1304,9 +1382,9 @@ const closeBtn=()=>sq('close','close','关闭');
 const dialogTitle=(title)=>'<div class="row spread"><h2>'+title+'</h2>'+closeBtn()+'</div>';
 const options=(v,t='确认',a='confirmAction')=>'<div class="row end">'+button('取消','close','','button')+button(t,a,v,'button primary')+'</div>';
 function modal(html){el('popBody').innerHTML=html;el('pop').showModal();el('pop').scrollTop=0}
-const mainTabs={A:'医院资料',B:'数智人',C:'小程序外观',D:'功能入口',F:'医院服务',G:'常见问题'};
+const mainTabs={A:'医院资料',B:'数智人',C:'小程序外观',R:'首页推荐',D:'功能入口',F:'医院服务',G:'医院问答'};
 const areas={config:'医院个性化配置',dash:'仪表盘',E:'药品管理',J:'缺药登记',K:'科普管理',I:'推广物料',H:'对接指南',Q:'小程序码'};
-const defaults={A:['医院资料','home'],B:['数智人','home'],C:['对话首页','home'],D:['快捷入口','home'],F:['联系电话','contact'],G:['常见问题','faq'],K:['图文管理','knowledge'],I:['I03','paper'],H:['公众号菜单接入','home'],Q:['本院通用小程序码','home'],E:['药品展示','medicine'],J:['缺药登记','shortage'],dash:['仪表盘','home']};
+const defaults={A:['医院资料','home'],B:['数智人','home'],C:['对话首页','home'],R:['首页推荐','home'],D:['快捷入口','home'],F:['联系电话','contact'],G:['医院问答','faq'],K:['图文管理','knowledge'],I:['I03','paper'],H:['公众号菜单接入','home'],Q:['本院通用小程序码','home'],E:['药品展示','medicine'],J:['缺药登记','shortage'],dash:['仪表盘','home']};
 const paperNames={I03:'台卡',I02:'药房窗口贴',I04:'海报',I06:'易拉宝与导诊立牌',I07:'药袋贴与随袋卡',I01:'上线推文',I09:'公众号封面与电子屏',I05:'创口贴宣传外套'};
 const business={};
 const navGroups=[['start','home','首页',[['dash','仪表盘'],['profile','个人信息']]],['config','settings','医院个性化配置'],['data','wechat','数据管理',[...['问答日志','浏览记录','用户列表','用户反馈','用药提醒','相互作用','药师咨询','购药需求'].map(x=>['outside',x]),['J','缺药登记']]],['E','align-left','药品管理'],['outside','file','药品说明书'],['K','book','科普管理'],['launch','qrcode','推广与落地',[['Q','小程序码'],['I','推广物料'],['H','对接指南']]]];
@@ -1337,7 +1415,7 @@ function choose(k){
  if(k==='config')k=previousConfig;if(!defaults[k])return;
  if(mainTabs[k])previousConfig=k;
  if(large)zoom(false);
- previewWeek=0;
+ previewWeek=0;faqSheetOpen=false;
  mod=k;[part,scene]=defaults[k];backScene='';expanded=({dash:'start',H:'launch',Q:'launch',I:'launch',J:'data'})[k]||'';
  document.body.classList.remove('menuOpen');chrome();editor();window.scrollTo(0,0);
 }
@@ -1350,7 +1428,7 @@ function editor(keep=false){
  revealTab();
  el('form').innerHTML=editFields();hydrate(el('form'));el('form').scrollTop=keep?pos:0;paint();
 }
-function showScene(n){if(n!==scene){backScene=scene;scene=n}paint()}
+function showScene(n){faqSheetOpen=false;if(n!==scene){backScene=scene;scene=n}paint()}
 function changePart(k){part=k;scene=({'侧边栏':'menu','用药清单':'rx','院内制剂':'medicine','院内药品目录':'medicine','药品展示':'medicine','联系电话':'contact','在线服务':'service','图文管理':'knowledge','视频管理':'knowledge','常见问题':'faq','本院公告':'home','一处方一码':'rx'})[k]||'home';backScene='';editor()}
 function zoom(on){
  large=on;document.body.classList.toggle('enlarged',large);
@@ -1386,7 +1464,8 @@ function newChatButton(compact){
   compact?'aria-label="新建对话" title="新建对话"':'');
 }
 function startChatPreview(){
- const empty=scene==='home';
+ const empty=scene==='home'&&!faqSheetOpen;
+ faqSheetOpen=false;
  backScene='';
  scene='home';
  paint();
@@ -1539,7 +1618,13 @@ function closePreviewSidebar(){
  backScene='';scene=dest;paint();
  $('#mount .p-left [data-v=menu]')?.focus({preventScroll:true})
 }
+function faqSheetMarkup(){
+ const items=validFaqs();
+ const list=items.length?items.map(f=>button(`<span>${safe(f.q.trim())}</span>${icon('right')}`,'pickFaq',f.index,'faqSheetItem')).join(''):'<p class="sub" style="padding:14px 8px">暂无可用的医院问答。</p>';
+ return `${button('','closeFaqSheet','','faqSheetMask','aria-label="关闭医院问答抽屉"')}<div class="faqSheet" role="dialog" aria-label="医院问答"><div class="faqSheetHandle"></div><div class="faqSheetHead"><div><b>医院问答</b><small>点击问题直接向 AI 药师提问</small></div>${button(icon('x'),'closeFaqSheet','','sheetClose','aria-label="关闭"')}</div><div class="faqSheetBody">${list}</div></div>`;
+}
 el('mount').addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&faqSheetOpen){e.stopPropagation();faqSheetOpen=false;paint();return}
  if(scene==='menu'&&e.key==='Escape'){
   e.stopPropagation();
   closePreviewSidebar()
@@ -1549,23 +1634,25 @@ function phoneMarkup(extraContent){
  const contents={home,menu:home,knowledge,rx:prescriptionList,consult:consultation,medicine,contact,tel:contact,faq:qa,ai:qa};
  const data=(contents[scene]||extraContent||service)();
  const side=scene==='menu';
+ const showSheet=faqSheetOpen&&!side;
  const footer=scene==='rx'?rxMore():['home','consult','contact','faq','ai','menu'].includes(scene)?foot():'';
- return `<div class="phone">${themeMarkup(scene)}${head()}<div class="pcontent"${side?' inert':''}>${data}</div>${footer}${side?drawer():''}</div></div>`
+ return `<div class="phone">${themeMarkup(scene)}${head()}<div class="pcontent"${side||showSheet?' inert':''}>${data}</div>${footer}${side?drawer():''}${showSheet?faqSheetMarkup():''}</div></div>`
 }
 
-const qrow=(q,d='')=>d?button(art('star')+safe(q),d==='ai'?'tool':'screen',d,'question'):'<div class="question">'+art('star')+safe(q)+'</div>';
 function home(){
  const actions=['药盒识别','处方识别','条码识别','药品查询'].map((x,i)=>button(art(['img6','img10','img8','img9'][i])+x,i===3?'screen':'tool',i===3?'medicine':x)).join('');
- const qa=[['阿司匹林肠溶片怎么吃？','ai'],['布洛芬和头孢能一起吃吗？','ai'],['降压药应该早上吃还是晚上吃？','ai']];
- S.questions.forEach((f,n)=>{if(f.recommend&&f.q.trim())qa.push([f.q,n])});
- const recs=qa.splice(3).map(([q,n])=>button(art('star')+safe(q),'askQ',n,'question'));
- return welcome()+'<div class="pbox drugs"><b>选药提问</b><small style="display:inline">'+(S.localOnly?'仅展示本院药品':'已收录 <em>271,017</em> 个药品')+'</small><div class="four">'+actions+'</div></div>'+(S.notice.trim()?note(safe(S.notice)):'')+'<div class="guess"><small>你可以这样问我</small>'+[...recs,...qa.map(a=>qrow(...a))].slice(0,3).join('')+'</div>'
+ const hasNotice=S.noticeOn&&!!S.notice.trim();
+ const noticeBar=hasNotice?`<div class="drugNotice">${icon('sound')}<span>${safe(S.notice.trim())}</span></div>`:'';
+ const recs=resolvedHomeRecs().map(item=>item.mode==='faq'?button(art('star')+safe(item.q),'askQ',item.faqIndex,'question'):button(art('star')+safe(item.q),'askAi',item.q,'question')).join('');
+ return welcome()+`<div class="pbox drugs${hasNotice?' hasNotice':''}"><div class="drugsMain"><b>选药提问</b><small style="display:inline">${S.localOnly?'仅展示本院药品':'已收录 <em>271,017</em> 个药品'}</small><div class="four">${actions}</div></div>${noticeBar}</div><div class="guess"><small>你可以这样问我</small>${recs}</div>`
 }
 function foot(){
  let chips=S.shortcuts.filter(k=>shortcutMap[k]).map(k=>{
-  const def=shortcutMap[k],pending=def.type==='custom'&&!isLinkConfigured(k);
+  const def=shortcutMap[k],pending=def.type!=='builtin'&&!isLinkConfigured(k);
   const label=shortcutIcon(k)+safe(k)+(pending?'<span class="pendingDot" aria-hidden="true"></span>':'');
-  return button(label,pending?'pendingShortcut':def.action,pending?k:def.scene,pending?'pendingChip':'',pending?'title="待配置跳转链接"':'');
+  const act=pending?'pendingShortcut':def.action;
+  const val=pending?k:def.action==='openFaqSheet'?k:def.scene;
+  return button(label,act,val,pending?'pendingChip':'',pending?(def.type==='faq'?'title="待添加医院问答"':'title="待配置跳转链接"'):'');
  }).join('');
  const bar=chips?`<div class="pbarWrap"><div class="pbar">${chips}</div></div>`:'';
  return `<div class="pfooter"${scene==='menu'?' inert':''}>${bar}<div class="pinput">${art("camera")}请输入您要咨询的问题${art("voice")}</div><div class="pnote">内容仅供参考　具体用药请咨询医师或药师</div></div>`
@@ -1586,7 +1673,8 @@ function contact(){
 }
 function qa(){
  let a=scene==='ai',html='';
- if(a)return '<div class="bub">我在哪里查看用药指导？</div><div class="pbox">打开用药清单，选择要查看的药品，即可进入用药指导。<p class="story">AI 生成内容示例，仅供参考。具体用药请咨询医师或药师。</p></div><div class="pbox">'+hTitle()+'<p class="story">本院服务问题可咨询药房。</p><small>内容由医院提供</small></div>';
+ if(a)return `<div class="bub">${safe(activeAiPrompt||'我在哪里查看用药指导？')}</div><div class="pbox">AI 药师将结合本院药品与权威药学知识为您解答该问题。<p class="story">AI 生成内容示例，仅供参考。具体用药请咨询医师或药师。</p></div><div class="pbox">${hTitle()}<p class="story">如需本院服务咨询，可点击下方「医院问答」或直接提问。</p><small>内容由医院提供</small></div>`;
+ if(!S.questions.length)return '<div class="pbox">'+hTitle()+'<p class="story">本院暂未配置医院问答条目。</p></div>';
  if(faq().faqType==='联系卡片')html=contact();
  else html='<div class="bub">'+safe(faq().q||'院内服务咨询')+'</div><div class="pbox">'+(faq().faqType==='预约挂号'?(isShortcutReady('预约挂号')?button('前往本院预约挂号','screen','booking','pbtn','style="width:100%"'):'本院暂未配置预约挂号入口'):safe(faq().answer||'尚未填写标准答复'))+'<p class="story">内容由医院提供</p></div>';
  if(S.allowRelated&&faq().related&&(S.showArticle||S.showVideo))html+=button('本院科普　'+safe(S.showArticle?S.article:S.video)+icon('right'),'screen','knowledge','question');
@@ -1633,11 +1721,12 @@ function paint(){
 function requestLink(k,label='申请开通'){return button(S.requests[k]?'查看申请':label,'request',k,'link')}
 const two=(a,b)=>'<div class="two">'+a+b+'</div>';
 function shortcutPill(id,pool){
- const def=shortcutMap[id],isBuiltin=def.type==='builtin',ready=isLinkConfigured(id);
+ const def=shortcutMap[id],isBuiltin=def.type==='builtin',isFaq=def.type==='faq',ready=isLinkConfigured(id);
  const pending=pool==='active'&&!isBuiltin&&!ready;
  const cls=pool==='active'?(pending?'entryPill isActive isPending':'entryPill isActive'):'entryPill isIdle';
- const badge=isBuiltin?'<span class="pillBadge">内置</span>':pending?'<span class="pillBadge">待配置</span>':ready?'<span class="pillBadge ready">已配置</span>':'';
- const tip=pool==='active'?(isBuiltin?'拖动调整顺序或拖回下方停用（支持方向键左右调序）':pending?'点击配置跳转链接（未配置前不可发布）':'点击修改跳转链接，或拖动调整顺序'):'拖入上方启用，或点击加入上方';
+ const faqCount=isFaq?validFaqs().length:0;
+ const badge=isBuiltin?'<span class="pillBadge">内置</span>':pending?'<span class="pillBadge">待配置</span>':isFaq?(faqCount?`<span class="pillBadge ready">${faqCount} 条</span>`:''):ready?'<span class="pillBadge ready">已配置</span>':'';
+ const tip=pool==='active'?(isBuiltin?'拖动调整顺序或拖回下方停用（支持方向键左右调序）':isFaq?(pending?'点击前往「医院问答」添加问题（至少 1 条方可发布）':'点击前往「医院问答」维护内容，或拖动调整顺序'):pending?'点击配置跳转链接（未配置前不可发布）':'点击修改跳转链接，或拖动调整顺序'):'拖入上方启用，或点击加入上方';
  const removeBtn=pool==='active'?`<button type="button" class="pillRemove" data-a="pillRemove" data-v="${safe(id)}" aria-label="移回可选入口：${safe(id)}" title="移回可选入口">×</button>`:'';
  return `<div class="${cls}" draggable="true" data-pill="${safe(id)}" data-pool="${pool}" tabindex="0"><button type="button" class="pillMain" data-a="pillClick" data-v="${safe(id)}" title="${tip}">${shortcutIcon(id)}<span>${safe(id)}</span>${badge}</button>${removeBtn}</div>`;
 }
@@ -1647,11 +1736,48 @@ function shortcuts(){
  const pending=pendingShortcuts();
  const activeBody=active.length?active.map(id=>shortcutPill(id,'active')).join(''):'<span class="poolEmpty">将下方入口拖入此处，或点击下方入口启用</span>';
  const idleBody=idle.length?idle.map(id=>shortcutPill(id,'idle')).join(''):'<span class="poolEmpty">全部入口已启用，可从上方拖回此处停用</span>';
- const warn=pending.length?`<div class="pendingBar"><span>待配置跳转链接：</span>${pending.map(id=>link(safe(id),'editShortcutLink',id)).join('<span>、</span>')}<span>。点击胶囊完成配置后才可发布生效。</span></div>`:'';
+ const warn=pending.length?`<div class="pendingBar"><span>待配置入口：</span>${pending.map(id=>link(safe(id),shortcutMap[id].type==='faq'?'route':'editShortcutLink',shortcutMap[id].type==='faq'?'G':id)).join('<span>、</span>')}<span>。点击完成配置后才可发布生效。</span></div>`:'';
  return `<div class="group"><div class="poolHead"><h2>快捷入口配置</h2><span class="sub">上下区域可相互拖拽，已选区域内可调整顺序</span></div>`+
  `<div class="entryPool activePool" data-pool="active"><div class="poolTitle"><b>已启用（${active.length}）</b><span>按从左到右展示在输入框上方，前 3 个首屏露出</span></div><div class="pillFlow" data-pool="active">${activeBody}</div>${warn}</div>`+
  `<div class="entryPool idlePool" data-pool="idle"><div class="poolTitle"><b>可选入口（${idle.length}）</b><span>拖入上方或点击添加</span></div><div class="pillFlow" data-pool="idle">${idleBody}</div></div>`+
- hintLine('入口使用系统默认图标，不支持修改。院方扩展入口无需申请，拖入上方后点击胶囊配置跳转链接即可生效。')+'</div>';
+ hintLine('入口使用系统默认图标，不支持修改。院方扩展入口无需申请，拖入上方后点击胶囊完成配置即可生效。')+'</div>';
+}
+function homeRecForm(){
+ const faqs=validFaqs();
+ const noticeSection=heading('选药卡片提示语',
+  toggle('展示选药卡片底部提示语','noticeOn','紧贴首页「选药提问」白色卡片底部的蓝紫提示条，可用于药品目录说明或院内通知。')+
+  (S.noticeOn?field('提示语文案','notice',48,'',true):'')
+ );
+ const cards=S.homeRecs.map((rec,i)=>{
+  const isFaq=rec.mode==='faq';
+  const modeSelect=`<div class="field"><div class="fieldtop"><label for="recMode-${i}">问题来源</label></div><select id="recMode-${i}" data-rec-mode="${i}">${opts([['ai','AI 药师回答'],['faq','引用医院问答']],rec.mode)}</select></div>`;
+  const valField=isFaq
+   ?(faqs.length?`<div class="field"><div class="fieldtop"><label for="recFaq-${i}">选择医院问答</label></div><select id="recFaq-${i}" data-rec-faq="${i}">${opts(faqs.map(f=>[String(f.index),f.q.trim()]),String(rec.faqIndex))}</select></div>`:'<div class="field"><div class="fieldtop"><label>选择医院问答</label></div><p class="sub">暂无可用医院问答，请先前往「医院问答」添加。</p></div>')
+   :`<div class="field"><div class="fieldtop"><label for="recQ-${i}">推荐问题文案</label></div><div class="box"><input class="entry" id="recQ-${i}" data-rec-q="${i}" maxlength="36" autocomplete="off" placeholder="如：抗结核药忘记吃怎么办？" value="${safe(rec.q)}"><span class="counter">${rec.q.length}/36</span></div></div>`;
+  return `<div class="recCard"><div class="recCardHead"><b>推荐问题 ${i+1}</b><div class="row">${button(icon('up')+'上移','shiftRec',`${i}/-1`,'link',i?'':'disabled')}${button(icon('down')+'下移','shiftRec',`${i}/1`,'link',i<S.homeRecs.length-1?'':'disabled')}${button('移除','dropRec',i,'link danger')}</div></div><div class="two">${modeSelect}${valField}</div></div>`;
+ }).join('');
+ const addBtn=S.homeRecs.length<3?`<div class="row">${button('＋ 添加自定义推荐问题','addRec','ai','button small')}${faqs.length?button('＋ 引用医院问答','addRec','faq','button small'):''}</div>`:'';
+ const resolved=resolvedHomeRecs();
+ const previewList=`<div class="recPreview"><h3>首页「你可以这样问我」当前实际展示（3 条）</h3>${resolved.map((item,idx)=>`<div class="recPreviewItem"><span>${idx+1}. ${safe(item.q)}</span><span class="recSrc ${item.mode==='faq'?'faq':item.source==='医院自定义'?'custom':''}">${item.source}</span></div>`).join('')}</div>`;
+ const recSection=heading('首页推荐问题（最多 3 条）',
+  '<p class="sub">支持自定义专科用药提问（交由 AI 回答）或引用「医院问答」，不足 3 条时自动用平台默认药学问题补齐。</p>'+
+  cards+addBtn+previewList
+ );
+ return noticeSection+recSection;
+}
+function hospitalFaqForm(){
+ const active=isShortcutActive('医院问答'),count=validFaqs().length;
+ const shortcutBox=heading('快捷入口联动',
+  `<label class="switchline"><span><b>在底部快捷入口中展示「医院问答」</b><span class="sub" style="display:block">问答库对患者开放式自由提问始终生效；开启后患者也可点击底栏入口拉起提问列表。</span></span><input aria-label="在底部快捷入口中展示医院问答" class="switch" type="checkbox" role="switch" data-svc-entry="医院问答" ${active?'checked':''}></label>`+
+  `<div class="svcLinkRow"><span class="svcLinkMeta">${count?`<b>当前有效问答 ${count} 条</b>${active?'已加入底栏快捷入口':'未加入底栏快捷入口（仍支持患者自由提问命中）'}`:'<span class="warnTag">暂无有效问答条目'+(active?'（已加入快捷入口，添加后方可发布）':'')+'</span>'}</span>${link('预览半屏提问抽屉','openFaqSheet','医院问答')}</div>`
+ );
+ const current=S.questions.length?
+  field('问题文案','q',46)+
+  select('回答形式','faqType',['联系卡片','医院标准答复','预约挂号'])+
+  (faq().faqType==='医院标准答复'?field('院方标准答复','answer',120,'',true):'<div class="row">'+link(faq().faqType==='联系卡片'?'维护联系电话':'配置预约挂号','openService',faq().faqType==='联系卡片'?'医院电话':'预约挂号')+'</div>')+
+  toggle('关联本院科普','related',S.allowRelated?'':'请先在科普管理中允许问答推荐。')+
+  '<div class="row gapTop">'+link('看对话回复','screen','faq')+link('前往首页推荐 '+ui('right'),'route','R')+'</div>':'';
+ return shortcutBox+heading('本院问答库',faqList()+current+note('院方提供的标准答复与联系卡片用于本院服务咨询；AI 生成内容会统一显示 AI 标识。'));
 }
 function serviceEntryBlock(id,extraHtml=''){
  const active=isShortcutActive(id),ready=isShortcutReady(id);
@@ -1669,6 +1795,7 @@ function editFields(){
  }
  if(mod==='B')return pharmacistForm()
  if(mod==='C')return backgroundForm()
+ if(mod==='R')return homeRecForm()
  if(mod==='D')return seg(['快捷入口','侧边栏'])+(part==='侧边栏'?heading('个人侧栏',`<label class="switchline"><span><b>上传说明书与积分商城</b><span class="sub" style="display:block">同步控制个人侧栏中的“上传说明书”和“兑换中心”入口；关闭后两者同时隐藏，已有记录和积分仍会保留。</span></span><input aria-label="上传说明书与积分商城" class="switch" type="checkbox" role="switch" data-sidebar-extras="1" ${S.upload&&S.mall?'checked':''}></label>`):shortcuts())
  if(mod==='F'){
   const x=seg(['联系电话','在线服务']);
@@ -1680,7 +1807,7 @@ function editFields(){
   return x+heading('本院公开电话',toggle('展示医院联系电话','mainPhone','用于对话联系卡片和医院电话页。')+(S.mainPhone?contactField('')+toggle('增加第二个电话','second')+(S.second?contactField('2'):''):'<p class="sub gapTop">公开电话已隐藏。</p>'))+
   heading('预览效果','<div class="row">'+link('看联系卡片','screen','contact')+link('看电话页面','screen','tel')+'</div>'+note('请填写医院对外公布的号码，区分总机、门诊服务台和门诊药房。预览中的拨号与复制仅作演示。'))
  }
- if(mod==='G')return seg(['常见问题','本院公告'])+(part==='本院公告'?heading('本院服务公告',field('首页公告（选填）','notice',48,'',true)+hintLine('可填写节假日安排或窗口服务变动。清空后不再展示。')):heading('本院服务问题',faqList()+field('常见问题','q',46)+select('回答形式','faqType',['联系卡片','医院标准答复','预约挂号'])+(faq().faqType==='医院标准答复'?field('院方标准答复','answer',120,'',true):'<div class="row">'+link(faq().faqType==='联系卡片'?'维护联系电话':'设置挂号服务','openService',faq().faqType==='联系卡片'?'医院电话':'预约挂号')+'</div>')+toggle('在首页推荐此问题','recommend','首页按问题顺序展示前 3 条推荐。')+toggle('关联本院科普','related',S.allowRelated?'':'请先在科普管理中允许问答推荐。')+'<div class="row gapTop">'+link('看对话回复','screen','faq')+link('看首页推荐','screen','home')+'</div>'+note('院方提供的标准答复用于本院服务咨询。AI 生成的内容会显示 AI 标识。')))
+ if(mod==='G')return hospitalFaqForm()
  if(mod==='E'){
  const x=seg(['药品展示','院内制剂','院内药品目录']);
  if(part==='院内制剂')return x+heading('本院制剂',toggle('展示本院制剂','hasPrep')+field('制剂名称','prepName',36)+hintLine('预览只使用示例名称。真实制剂资料需在本院业务系统中上传。'));
@@ -1688,7 +1815,7 @@ function editFields(){
  return x+heading('药品展示范围',toggle('只展示本院药品','localOnly','开启后在药品查询中隐藏目录外示例。')+toggle('展示院内药标签','showLabel')+toggle('展示本院制剂','hasPrep')+'<div class="gapTop">'+link('查看缺药登记 '+ui('right'),'route','J')+'</div>')
  }
  if(mod==='J')return heading('本院缺药登记',serviceEntryBlock('缺药登记',note('启用并配置跳转链接后，患者可通过药品查询页或底部快捷入口登记需求。登记不代表承诺采购或到货。')))+heading('登记设置',field('登记接收部门','who',18)+toggle('允许登记本院目录外药品需求','otherDrug'))
- if(mod==='K')return seg(['图文管理','视频管理'])+(part==='图文管理'?heading('本院科普图文',toggle('展示本院图文','showArticle')+field('图文标题','article',44)+pick('上传图文封面','customCover')):heading('本院科普视频',toggle('展示本院视频','showVideo')+field('视频标题','video',44)+hintLine('仅预览视频卡片，不上传或播放实际视频。')))+heading('问答推荐',toggle('允许在问答中推荐','allowRelated')+link('管理常见问题 '+ui('right'),'route','G'))
+ if(mod==='K')return seg(['图文管理','视频管理'])+(part==='图文管理'?heading('本院科普图文',toggle('展示本院图文','showArticle')+field('图文标题','article',44)+pick('上传图文封面','customCover')):heading('本院科普视频',toggle('展示本院视频','showVideo')+field('视频标题','video',44)+hintLine('仅预览视频卡片，不上传或播放实际视频。')))+heading('问答推荐',toggle('允许在问答中推荐','allowRelated')+link('管理医院问答 '+ui('right'),'route','G'))
  if(mod==='I')return heading('推广物料','<select aria-label="物料类型" id="materialType">'+opts(Object.entries(paperNames),part)+'</select>')+(part==='I01'?heading('推文内容',field('结尾引导语','intro',40)+hintLine('自动带入医院名称、数智人昵称和欢迎语。')):heading('素材内容',field('主标题','tx',22)+field('引导语','intro',40)+field('投放位置','channel',24)+swatches('theme',{blue:'默认蓝',green:'薄荷青',purple:'浅藤紫'})+toggle('使用本院数智人形象','showArt')+toggle('显示本院码占位','showCode')+note('样稿仅供预览。正式印刷前需替换为本院通用码并试扫。')))
  if(mod==='Q')return heading('本院通用小程序码','<div class="row">'+brand()+name()+'</div>'+note('本地演示未连接正式小程序码服务。公开物料请使用本院通用码，切勿使用个人处方码。')+'<div class="gapTop">'+link('查看推广物料 '+ui('right'),'route','I')+'</div>')
  return seg(['公众号菜单接入','一处方一码','互联网医院'])+heading(part,`<p>${part==='一处方一码'?'由信息科核对处方号与本院标识，使用脱敏测试处方试扫，检查单药和多药展示。':part==='互联网医院'?'在本院互联网医院设置 AI 药师入口，确认进入的是本院小程序并检查返回路径。':'将本院小程序路径配置在公众号菜单，试点后从正式菜单检查医院名称与首页。'}</p>${requestLink(part+'对接','申请对接')}`)
@@ -1712,8 +1839,9 @@ function persist(publish){
  const data=portable(S);
  if(publish){
  const pending=pendingShortcuts();
- const invalid=(!S.name.trim()?'请填写医院名称':greetingProblem()?.[1]||(S.rotation?.enabled&&S.rotation.slots.length<2?'按周轮换至少需要选择 2 个药师形象':pending.length?'请先完成「'+pending.join('、')+'」的跳转链接配置，或将其移回可选入口':S.mainPhone&&!S.tel.trim()?'请填写联系电话或关闭电话展示':S.mainPhone&&S.second&&!S.tel2.trim()?'请补全第二个电话或关闭第二个号码':''));
- if(invalid){choose(invalid.includes('电话')?'F':invalid.includes('轮换')?'B':invalid.includes('跳转链接')?'D':'A');if(greetingProblem()&&invalid===greetingProblem()[1])el('f-'+greetingProblem()[0]).focus();return hint(invalid)}
+ const emptyRec=S.homeRecs.findIndex(r=>r.mode==='ai'&&!String(r.q||'').trim());
+ const invalid=(!S.name.trim()?'请填写医院名称':greetingProblem()?.[1]||(S.rotation?.enabled&&S.rotation.slots.length<2?'按周轮换至少需要选择 2 个药师形象':pending.length?(pending.length===1&&pending[0]==='医院问答'?'请先在「医院问答」中至少添加 1 条有效问题，或在「功能入口」中移回可选入口':'请先完成「'+pending.join('、')+'」的配置，或将其移回可选入口'):emptyRec>=0?'请补全首页推荐问题 '+(emptyRec+1)+' 的文案或移除该项':S.mainPhone&&!S.tel.trim()?'请填写联系电话或关闭电话展示':S.mainPhone&&S.second&&!S.tel2.trim()?'请补全第二个电话或关闭第二个号码':''));
+ if(invalid){choose(invalid.includes('电话')?'F':invalid.includes('轮换')?'B':invalid.includes('医院问答')?'G':invalid.includes('首页推荐')?'R':invalid.includes('可选入口')?'D':'A');if(greetingProblem()&&invalid===greetingProblem()[1])el('f-'+greetingProblem()[0]).focus();return hint(invalid)}
  let i=S.questions.findIndex(f=>!f.q.trim()||f.faqType==='医院标准答复'&&!f.answer.trim());
  if(i>=0){S.activeQuestion=i;choose('G');return hint('请补全当前问题及其标准答复')}
  }
@@ -1752,11 +1880,41 @@ document.addEventListener('click',e=>{
  const {a,v}=t.dataset;if(t.hasAttribute('disabled'))return;
  if(['route','close','publishYes','submitRequest','resetYes','export','request','jumpSaved'].includes(a))el('pop').close();
  switch(a){
-  case 'newQ':S.questions.push({q:'',answer:'',recommend:false,related:false,faqType:'医院标准答复'});S.activeQuestion=S.questions.length-1;scene='faq';editor(true);el('f-q').focus();break;
- case 'askQ':S.activeQuestion=+v;backScene='home';scene='faq';if(el('questionPick'))editor(true);else paint();break;
- case 'shiftQ':{let i=S.activeQuestion,j=i+Number(v);if(!S.questions[j])break;[S.questions[i],S.questions[j]]=[S.questions[j],S.questions[i]];S.activeQuestion=j;scene='home';editor(true);break}
+  case 'newQ':S.questions.push({q:'',answer:'',recommend:false,related:false,faqType:'医院标准答复'});S.activeQuestion=S.questions.length-1;scene='faq';editor(true);el('f-q')?.focus();break;
+ case 'askQ':faqSheetOpen=false;S.activeQuestion=+v;backScene='home';scene='faq';if(el('questionPick'))editor(true);else paint();break;
+ case 'askAi':faqSheetOpen=false;activeAiPrompt=v;backScene='home';scene='ai';paint();break;
+ case 'openFaqSheet':if(!validFaqs().length){hint('暂无可用医院问答，请先在「医院问答」中添加');if(mod!=='G')choose('G');break}faqSheetOpen=true;if(!['home','faq','ai','contact'].includes(scene))scene='home';paint();break;
+ case 'closeFaqSheet':faqSheetOpen=false;paint();break;
+ case 'pickFaq':faqSheetOpen=false;S.activeQuestion=Number(v);backScene=scene==='faq'?backScene||'home':scene;scene='faq';if(el('questionPick'))editor(true);else paint();break;
+ case 'addRec':{
+  if(S.homeRecs.length>=3)break;
+  const faqs=validFaqs();
+  if(v==='faq'&&faqs.length)S.homeRecs.push({mode:'faq',q:'',faqIndex:faqs[0].index});
+  else S.homeRecs.push({mode:'ai',q:'',faqIndex:0});
+  scene='home';editor(true);
+  if(v!=='faq')el('recQ-'+(S.homeRecs.length-1))?.focus();
+  break;
+ }
+ case 'shiftRec':{
+  const [idx,dir]=v.split('/').map(Number),j=idx+dir;
+  if(!S.homeRecs[idx]||!S.homeRecs[j])break;
+  [S.homeRecs[idx],S.homeRecs[j]]=[S.homeRecs[j],S.homeRecs[idx]];
+  scene='home';editor(true);break;
+ }
+ case 'dropRec':{const idx=Number(v);if(S.homeRecs[idx]){S.homeRecs.splice(idx,1);scene='home';editor(true)}break}
+ case 'shiftQ':{let i=S.activeQuestion,j=i+Number(v);if(!S.questions[j])break;[S.questions[i],S.questions[j]]=[S.questions[j],S.questions[i]];S.homeRecs.forEach(r=>{if(r.mode==='faq'){if(r.faqIndex===i)r.faqIndex=j;else if(r.faqIndex===j)r.faqIndex=i}});S.activeQuestion=j;scene='faq';editor(true);break}
  case 'askDrop':modal('<div class="row spread"><h2>从当前方案移除问题？</h2>'+closeBtn()+'</div><p>'+safe(faq().q||'未命名问题')+'</p><div class="row end">'+button('取消','close','','button')+button('确认移除','dropQ','','button primary')+'</div>');break;
- case 'dropQ':el('pop').close();if(S.questions.length>1){S.questions.splice(S.activeQuestion,1);S.activeQuestion=Math.min(S.activeQuestion,S.questions.length-1);scene='faq';editor(true)}break;
+ case 'dropQ':{
+  el('pop').close();
+  if(S.questions.length){
+   const del=S.activeQuestion;
+   S.questions.splice(del,1);
+   S.homeRecs=S.homeRecs.filter(r=>r.mode!=='faq'||r.faqIndex!==del).map(r=>r.mode==='faq'&&r.faqIndex>del?{...r,faqIndex:r.faqIndex-1}:r);
+   S.activeQuestion=S.questions.length?Math.min(del,S.questions.length-1):0;
+   scene='faq';editor(true);
+  }
+  break;
+ }
  case 'tool':hint('此处仅预览入口，未接入实际业务');break;
  case 'jumpEdit':window.scrollTo(0,el('settings').getBoundingClientRect().top+window.scrollY-52);break;
  case 'jumpPreview':window.scrollTo(0,el('stage').getBoundingClientRect().top+window.scrollY-52);break;
@@ -1777,6 +1935,7 @@ document.addEventListener('click',e=>{
   const def=shortcutMap[v];if(!def)break;
   if(!isShortcutActive(v)){addShortcut(v);break}
   if(def.type==='custom')openShortcutModal(v);
+  else if(def.type==='faq')choose('G');
   else{scene=def.scene;paint();scrollChip(v)}
   break;
  }
@@ -1785,7 +1944,7 @@ document.addEventListener('click',e=>{
  case 'linkTarget':activeLinkTarget=v==='h5'?'h5':'miniprogram';renderLinkFields();break;
  case 'saveShortcutLink':saveShortcutModal();break;
  case 'clearShortcutLink':clearShortcutModal();break;
- case 'pendingShortcut':if(mod==='D'){openShortcutModal(v)}else{choose('D');openShortcutModal(v)}break;
+ case 'pendingShortcut':if(shortcutMap[v]?.type==='faq'){choose('G')}else if(mod==='D'){openShortcutModal(v)}else{choose('D');openShortcutModal(v)}break;
  case 'newChat':startChatPreview();break;
  case 'screen':showScene(v);break;
  case 'return':returnFromPreview();break;
@@ -1877,7 +2036,7 @@ window.addEventListener('pointercancel',endPbarDrag);
 el('mount').addEventListener('click',e=>{
  if(suppressPbarClick&&e.target.closest('.pbar')){e.preventDefault();e.stopPropagation()}
 },true);
-const routeFor={wayPharm:'service',wayBooking:'booking',wayInternet:'internet',allowRelated:'knowledge',name:'home',nick:'home',hello:'home',upload:'menu',mall:'menu',localOnly:'medicine',hasPrep:'medicine',prepName:'medicine',showLabel:'medicine',drug:'medicine',tagText:'medicine',showMissing:'shortage',otherDrug:'shortage',who:'shortage',type:'tel',online:'service',pharmacist:'service',booking:'booking',bookingTitle:'booking',internet:'internet',mainPhone:'contact',dept:'contact',tel:'contact',hours:'contact',second:'contact',dept2:'contact',tel2:'contact',hours2:'contact',q:'faq',answer:'faq',faqType:'faq',recommend:'home',related:'faq',notice:'home',article:'knowledge',video:'knowledge',showArticle:'knowledge',showVideo:'knowledge',tx:'paper',intro:'paper',channel:'paper',showArt:'paper',showCode:'paper'};
+const routeFor={wayPharm:'service',wayBooking:'booking',wayInternet:'internet',allowRelated:'knowledge',name:'home',nick:'home',hello:'home',upload:'menu',mall:'menu',localOnly:'medicine',hasPrep:'medicine',prepName:'medicine',showLabel:'medicine',drug:'medicine',tagText:'medicine',showMissing:'shortage',otherDrug:'shortage',who:'shortage',type:'tel',online:'service',pharmacist:'service',booking:'booking',bookingTitle:'booking',internet:'internet',mainPhone:'contact',dept:'contact',tel:'contact',hours:'contact',second:'contact',dept2:'contact',tel2:'contact',hours2:'contact',q:'faq',answer:'faq',faqType:'faq',recommend:'home',related:'faq',notice:'home',noticeOn:'home',article:'knowledge',video:'knowledge',showArticle:'knowledge',showVideo:'knowledge',tx:'paper',intro:'paper',channel:'paper',showArt:'paper',showCode:'paper'};
 function updateField(t){
  const k=t.dataset.key,flag=t.type==='checkbox';if(t.disabled||t.readOnly)return;
  if(!k||k==='avatar'||(k==='voice'&&!validPreset(pharmacistVoices,t.value)))return;
@@ -1891,18 +2050,43 @@ function updateField(t){
  if(k==='q'&&faq().recommend&&scene==='home'){}else if(['tel','contact'].includes(scene)&&routeFor[k]==='contact'){}else if(routeFor[k])scene=routeFor[k];
  if(['unified','bgOpacity','rxOpacity'].includes(k))scene=part==='用药清单'?'rx':'home';
  const ct=t.parentNode.querySelector('.counter');if(ct)ct.textContent=t.value.length+'/'+t.maxLength;
- if(['unified','second','voice','faqType','mainPhone'].includes(k))editor(true);else paint();
+ if(['unified','second','voice','faqType','mainPhone','noticeOn'].includes(k))editor(true);else paint();
  if(['hours2','dept2','tel2'].includes(k)){let node=$('.pcontent');if(node)node.scrollTop=node.scrollHeight}
 }
 document.addEventListener('input',e=>{
  const t=e.target;if(t.id==='navSearch'){searchResults(t.value);return}
  if(t.id==='cropZoom'&&activeCrop){setCropZoom(Number(t.value));return}
+ if(t.matches('input[data-rec-q]')){
+  const i=Number(t.dataset.recQ);
+  if(S.homeRecs[i]){
+   S.homeRecs[i].q=t.value;
+   const ct=t.parentNode.querySelector('.counter');if(ct)ct.textContent=t.value.length+'/'+t.maxLength;
+   const box=$('.recPreview');
+   if(box)box.innerHTML='<h3>首页「你可以这样问我」当前实际展示（3 条）</h3>'+resolvedHomeRecs().map((item,idx)=>`<div class="recPreviewItem"><span>${idx+1}. ${safe(item.q)}</span><span class="recSrc ${item.mode==='faq'?'faq':item.source==='医院自定义'?'custom':''}">${item.source}</span></div>`).join('');
+   scene='home';paint();
+  }
+  return;
+ }
  if(t.matches('input[data-key]:not([type=checkbox]),textarea[data-key]'))updateField(t)
 });
 document.addEventListener('change',async e=>{
  let t=e.target,d=t.dataset;
  if(t.matches('select[data-avatar-voice]')){
   setAvatarVoice(d.avatarVoice,t.value);return
+ }
+ if(t.matches('select[data-rec-mode]')){
+  const i=Number(d.recMode),faqs=validFaqs();
+  if(S.homeRecs[i]){
+   S.homeRecs[i].mode=t.value==='faq'?'faq':'ai';
+   if(S.homeRecs[i].mode==='faq'&&faqs.length)S.homeRecs[i].faqIndex=faqs[0].index;
+   scene='home';editor(true);
+  }
+  return;
+ }
+ if(t.matches('select[data-rec-faq]')){
+  const i=Number(d.recFaq);
+  if(S.homeRecs[i]){S.homeRecs[i].faqIndex=Number(t.value);scene='home';editor(true)}
+  return;
  }
  if(t.matches('select[data-key],input[type=checkbox][data-key]'))return updateField(t);
  if(t.id==='questionPick'){S.activeQuestion=Number(t.value);scene='faq';editor(true);return}
@@ -1914,7 +2098,7 @@ document.addEventListener('change',async e=>{
  }
  if(d.svcEntry){
   const id=d.svcEntry;
-  if(t.checked){addShortcut(id);if(!isLinkConfigured(id))hint('已加入快捷入口（待配置），请点击「配置跳转链接」')}
+  if(t.checked){addShortcut(id);if(!isLinkConfigured(id))hint(shortcutMap[id]?.type==='faq'?'已加入快捷入口（待配置），请先在下方添加至少 1 条有效问答':'已加入快捷入口（待配置），请点击「配置跳转链接」')}
   else removeShortcut(id);
   return
  }
