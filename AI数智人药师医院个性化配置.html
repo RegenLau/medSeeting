@@ -302,7 +302,7 @@ dialog.cropDialog{max-width:min(580px,94vw)}
 :root{--accent:#315bff;--ink:#1d2129;--sub:#596578;--rule:#e5e6eb;--tint:#e8f3ff;--body:#f2f3f5;--sidebar:230px;--p:16px;--muted:#86909c}
 body{overflow:hidden;font:14px/1.57 Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--ink);background:var(--body)}
 #portal{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);grid-template-rows:51px minmax(0,1fr);height:100dvh}
-#header,#rail,#crumb,.toolbar,.stageTools,.sysBrand,.railItem,.railSub,.commands,#pageHeading,.headLeft,.logoRow,.hospitalWelcome{display:flex;align-items:center}
+#header,#rail,#crumb,.toolbar,.stageTools,.sysBrand,.railItem,.railSub,.commands,#pageHeading,.headLeft,.logoRow{display:flex;align-items:center}
 #header{grid-column:1/-1;background:#fff;border-bottom:1px solid #f2f3f5;z-index:5;white-space:nowrap}
 .sysBrand{width:var(--sidebar);gap:8px;justify-content:center;font:18px/1 "Microsoft YaHei",sans-serif;flex:none;color:#141414}
 .sysBrand img,.userMark img{width:40px;height:40px;border-radius:50%}
@@ -728,16 +728,177 @@ dialog.linkDialog{max-width:min(540px,94vw)}
 #message{border-radius:4px}
 #results{margin-top:15px}
 .searchItem{display:flex;width:100%;padding:10px 12px;justify-content:space-between;border-bottom:1px solid #f2f3f5}
-.searchItem:hover,.dashItem:hover{background:#f4f7ff}
-#dashboard{background:white;flex:1;overflow:auto;padding:26px}
-#dashboard h2{font-size:16px}
-.hospitalWelcome{gap:16px;margin-bottom:28px}
-.hospitalWelcome img{width:46px;height:46px}
-.hospitalWelcome p{color:var(--sub);font-size:13px}
-.dashGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px;margin-top:18px}
-.dashItem{border:1px solid var(--rule);border-radius:4px;padding:20px;justify-content:flex-start;gap:10px}
-.dashItem svg:first-child{color:var(--accent);width:19px;height:19px}
-.dashItem svg:last-child{margin-left:auto}
+.searchItem:hover{background:#f4f7ff}
+#dashboard{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;container:stats / inline-size;font-variant-numeric:tabular-nums;--gap:16px;--stat-pad:20px;--stat-muted:#68768b}
+#workspace.dashMode{padding-bottom:0}
+#workspace.dashMode #pageHeading{background:none;padding:2px 0 15px;min-height:0;border:0;border-radius:0}
+.statIdentity,.statTools,.statCaption,.statFilter,.statPeriod,.statHeading,.statSwitch,.statCompare,.statDetailTitle,.statPager{display:flex;align-items:center}
+.statIdentity{gap:10px;min-width:0}
+.statIdentity .brand,.statIdentity .mono{width:33px;height:33px;border-radius:50%;object-fit:contain;flex:none;background:white}
+.statIdentity .mono{display:grid;place-items:center;color:var(--accent);font-weight:600}
+.statIdentity h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:32px}
+.statBadge{flex:none;font-size:12px;color:#375bcc;background:#e4ebff;gap:4px;padding:3px 7px;border-radius:4px}
+#portal .statBadge svg.arco{width:13px;height:13px}
+.statAsOf{font-size:12px;color:#647188;white-space:nowrap}
+.statTools{gap:10px;flex:none}
+.statTools .button:not(.primary),.dashMode #pageHeading>.button{background:white;border:1px solid #e0e5ed}
+.statTools .button:not(.primary):hover,.dashMode #pageHeading>.button:hover{color:var(--accent);border-color:#9daefe}
+.statBox{background:#fff;min-width:0;border-radius:7px;box-shadow:0 1px 3px #26375507}
+.statCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.statCard{display:flex;align-items:flex-start;flex-direction:column;position:relative;gap:0;padding:16px var(--stat-pad) 15px;text-align:left}
+.statCard:hover{box-shadow:inset 0 0 0 1px #becdff,0 3px 10px #2346780a;color:inherit}
+#dashboard button:focus-visible,#statPlot:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.statCaption{font-weight:500;gap:9px;color:#465268;width:100%}
+.statCaption>svg,.statServiceItem>svg{margin-left:auto;color:#adb6c5}
+.statIcon{display:grid;place-items:center;width:29px;height:29px;flex:none;background:color-mix(in srgb,var(--series) 10%,white);color:var(--series);border-radius:8px;font-style:normal}
+#portal .statIcon svg.arco{width:17px;height:17px}
+.statValue{font-size:29px;line-height:1.2;font-weight:600;letter-spacing:-.6px;margin:9px 0 5px;color:#182134}
+.statValue small,.statServiceItem small{font-size:12px;font-weight:400;color:var(--stat-muted);margin-left:5px;letter-spacing:0}
+.statYesterday{color:var(--stat-muted);font-size:12px}
+.statYesterday b{font-size:13px;font-weight:500;color:#384359;margin-left:3px}
+.statSpark{color:var(--series);position:absolute;width:min(38%,120px);bottom:19px;right:var(--stat-pad);overflow:visible}
+.statFilter{justify-content:space-between;margin:18px 0 12px;gap:12px;flex-wrap:wrap}
+.statPeriod{gap:12px}
+.statPeriod h2{font-size:16px;font-weight:600}
+.statPeriod>span{font-size:13px;color:var(--stat-muted)}
+.statSwitch{background:#fff;border:1px solid #e1e5ed;border-radius:5px;flex:none}
+.statSwitch button{min-height:30px;font-size:13px;padding:0 14px;color:#4c596d;border-right:1px solid #e1e5ed}
+.statSwitch button:first-child{border-radius:4px 0 0 4px}
+.statSwitch button:last-child{border-radius:0 4px 4px 0;border-right:none}
+.statSwitch button[aria-pressed=true]{background:#eef3ff;color:#2656ee;box-shadow:0 0 0 1px #658aff;position:relative;font-weight:500}
+.statSwitch button:hover{color:var(--accent)}
+.statSwitch .ic{width:15px;height:15px}
+.statPanels{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(315px,1fr);gap:var(--gap);padding-bottom:var(--gap)}
+.statPanels>.statBox{display:flex;flex-direction:column;padding:16px var(--stat-pad) 17px}
+.statHeading{justify-content:space-between;gap:10px;min-height:30px}
+.statHeading h3{white-space:nowrap;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.statHeading h3 small{font-size:12px;line-height:20px;font-weight:500;color:#687793;letter-spacing:.3px}
+.statHeading .statSwitch{border:0;border-radius:4px;background:#f3f5f9;padding:3px}
+.statHeading .statSwitch button{border:none;min-height:25px;border-radius:3px;padding:0 11px}
+.statHeading .statSwitch button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #1b365124}
+.statTrend{min-height:330px}
+.statPlot .statSingle{font-weight:600;fill:var(--ink)}
+.statTip small{display:block;font-size:11px;color:#65748d;margin-top:4px}
+.statQuery>.link:hover{text-decoration:underline}
+.statToggle{color:var(--stat-muted);font-size:13px;gap:7px}
+.statToggle i{border-radius:12px;background:#c5ccda;padding:3px;width:30px}
+.statToggle i:before{content:"";width:12px;height:12px;display:block;background:white;border-radius:50%}
+.statToggle[aria-checked=true] i{background:var(--accent)}
+.statToggle[aria-checked=true] i:before{transform:translateX(12px)}
+.statLegend{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:space-between;margin:10px 0 12px}
+.statMetric{gap:6px;min-height:28px;color:#4e5a6e;font-size:13px;border-radius:3px}
+.statMetric i,.statTip i{width:9px;height:9px;background:var(--series);border-radius:50%;flex:none}
+.statMetric b{font-size:15px;font-weight:600;color:var(--ink)}
+.statMetric[aria-pressed=false]{color:#818ca0}
+.statMetric[aria-pressed=false] b{color:#818ca0;font-weight:400}
+.statMetric[aria-pressed=false] i{background:#c9d0de}
+.statMetric:hover{color:var(--accent)}
+.statCompare{gap:12px;margin:-3px 0 12px;font-size:12px;color:var(--stat-muted);flex-wrap:wrap}
+.statCompare span:before{content:"";width:15px;display:inline-block;vertical-align:middle;margin-right:5px;border-top:2px solid var(--series)}
+.statCompare span+span:before{border-top-style:dashed;opacity:.65}
+.statCompare b{color:var(--series);font-weight:600}
+.statCompare small{margin-left:auto;font-size:12px}
+.statPlot{position:relative;flex:1;min-height:190px;cursor:crosshair;touch-action:pan-y;border-radius:3px}
+.statPlot svg{position:absolute;inset:0;display:block;overflow:visible}
+.statPlot text{font-size:12px;fill:#79869a;font-family:inherit}
+.statPlot line{stroke:#e2e8f1;stroke-width:1}
+.statPlot .statGuide line{stroke:#8a9ab4}
+.statTip{position:absolute;top:6px;pointer-events:none;padding:10px 13px;background:#fff;border-radius:6px;border:1px solid #e3e8f3;box-shadow:0 5px 20px #1c2f5921;font-size:12px;color:#4e5969;min-width:146px}
+.statTip b,.statTip strong{font-weight:600;color:var(--ink)}
+.statTip div{display:flex;align-items:center;gap:6px;margin-top:4px}
+.statTip strong{margin-left:auto;padding-left:10px}
+.statBars{display:grid;flex:1;grid-auto-rows:minmax(44px,1fr);margin-top:7px}
+.statBars:has(.statDrug:nth-last-child(-n+3):first-child){grid-auto-rows:51px}
+.statDrug,.statText{gap:12px;text-align:left;justify-content:flex-start;min-width:0;font-size:14px}
+.statDrug{min-height:44px}
+.rankNumber{flex:none;width:20px;height:20px;text-align:center;color:#69778c;font-size:12px;line-height:20px;font-weight:500;border-radius:4px;background:#f2f4f8}
+.statDrug:nth-child(-n+3) .rankNumber,.statQuery:nth-child(-n+4) .rankNumber{background:#eaf0ff;color:#315bdf}
+.rankBody{display:block;flex:1;min-width:0}
+.rankBody>span{display:flex;gap:8px;justify-content:space-between;align-items:center;line-height:20px}
+.rankBody b,.statText b{font-weight:500;font-size:13px;white-space:nowrap;color:#48546a}
+.rankBody i,.rankBody i span{display:block;height:5px;border-radius:4px}
+.rankBody i{background:#eef2f8;margin-top:6px}
+.rankBody i span{background:var(--series)}
+.statFoot{color:var(--stat-muted);font-size:12px;margin-top:4px}
+.statQuery,.statServiceItem{display:flex;align-items:center;gap:14px;flex:1;min-height:42px;border-bottom:1px solid #eff1f6}
+.statQuery:last-child,.statServiceItem:last-child{border-bottom:0}
+.statHeading+.statQuery,.statHeading+.serviceStats{margin-top:7px}
+.statFreq:has(.statQuery:nth-child(2):nth-last-child(-n+3)) .statQuery{flex:none}
+.statText{flex:1;align-self:stretch}
+.statText>span:nth-child(2){overflow-wrap:anywhere}
+.statText b{margin-left:auto}
+.statQuery>.link{padding-left:12px;border-left:1px solid #e5e8f1;line-height:16px;gap:3px}
+.serviceStats{display:flex;flex:1;flex-direction:column}
+.statServiceItem{gap:10px;justify-content:flex-start;width:100%;min-height:50px}
+.statServiceItem b{margin-left:auto;font-size:17px;font-weight:600}
+.statServiceItem>svg{margin-left:1px}
+.statCard:hover .statCaption>svg,.statServiceItem:hover>svg{color:var(--accent)}
+.statServiceItem small{margin-left:0}
+.statEmpty{display:grid;place-content:center;justify-items:center;gap:10px;color:var(--stat-muted);min-height:135px;flex:1}
+#portal .statEmpty svg.arco{width:28px;height:28px;color:#9caac0}
+.statLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:18px}
+.statLinks .button{padding:8px 6px;font-size:13px}
+.statLinks svg.arco,.statDay svg.arco{width:16px;height:16px;color:var(--accent)}
+.statInfo h3{font-size:14px;margin-top:14px}
+.statInfo p{font-size:13px;margin-top:5px}
+.statDates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.statDates .entry{display:block;height:38px;margin-top:6px;min-width:0;width:100%;background:#f7f8fa}
+#popBody #statError{color:#c63737;font-size:13px;margin-top:10px}
+.statDetail{padding:20px var(--stat-pad);margin-bottom:16px}
+.statDetailTitle{flex-wrap:wrap;gap:8px 16px;margin-bottom:16px;color:#54627a;font-size:13px}
+.statDetailTitle .link svg.arco{width:15px;height:15px}.statDetailTitle strong{font-weight:500;color:var(--ink)}
+.statDetailTitle .link{margin-left:auto}.statDetailTitle .link+.link{margin-left:0}
+.statDetail table{border-collapse:collapse;font-size:14px;width:100%}
+.statDetail th,.statDetail td{height:47px;text-align:left;padding:8px 14px;border-bottom:1px solid #e9edf3}
+.statDetail th{font-weight:500;color:#4e5c6e;background:#f5f7fa;height:40px}
+.statDetail td:last-child{width:150px;white-space:nowrap}
+.statDetail tr:hover{background:#f7f9fd}
+.statPager{justify-content:flex-end;gap:14px;margin-top:16px}
+@media (max-width:1100px){.statAsOf{display:none}}
+@media (max-width:680px){
+ #workspace.dashMode #pageHeading{flex-direction:column;align-items:stretch;padding-bottom:10px;gap:8px}
+ .statIdentity{gap:7px}.statIdentity h1{font-size:16px}.statIdentity .brand,.statIdentity .mono{width:26px;height:26px}
+ .statTools{justify-content:space-between}.statTools .button{min-height:30px;padding:0 10px;font-size:13px}
+}
+@container stats (max-width:1040px){
+ .statCards,.statPanels{gap:12px;--stat-pad:15px}
+ .statPanels{grid-template-columns:minmax(0,1.6fr) minmax(283px,1fr)}
+ .statHeading .statSwitch button{padding-inline:7px}.statRank .statHeading{gap:5px}
+ .statSpark{width:33%}.statMetric{font-size:12px;gap:4px}.statMetric b{font-size:13px}.statLegend{column-gap:6px}
+}
+@container stats (max-width:775px){
+ .statCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .statCard{padding-block:11px}.statSpark{width:min(34%,115px)}.statValue{font-size:24px;margin:5px 0 2px}
+ .statPanels{grid-template-columns:minmax(0,1fr)}
+ .statTrend{min-height:300px}
+ .statPeriod{gap:6px;align-items:flex-start;flex-direction:column}.statFilter{gap:7px}
+ .statDrug{min-height:48px}
+}
+@container stats (max-width:550px){
+ .statPanels,.statCards{gap:9px;--stat-pad:12px}
+ .statPeriod{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+ .statPeriod>span{font-size:11px}
+ .statFilter{margin:14px 0 10px}.statServiceItem{min-height:48px}
+ .statFilter .statSwitch{width:100%}.statFilter .statSwitch button{flex:1;padding:0 6px;white-space:nowrap}
+ .statLegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 16px;margin-block:7px}
+ .statMetric{justify-content:flex-start;gap:6px}
+ .statCompare{gap:6px 12px}.statCompare small{margin:0}
+ .statCaption{gap:6px;font-size:13px}.statIcon{width:23px;height:23px;border-radius:6px}
+ .statValue{margin:7px 0 3px}.statSpark{width:28%;bottom:15px;right:10px}
+ .statText,.statQuery,.statDrug{gap:6px;font-size:13px}.statText{padding-block:8px}
+ .statQuery>.link{padding-left:6px;font-size:12px;gap:1px}
+ .statHeading h3,.statPeriod h2{font-size:15px}
+ .statDetail{padding:14px}.statDetailTitle{gap:6px 12px;margin-bottom:4px}
+ .statDetail :is(table,tbody,tr){display:block}.statDetail thead{display:none}
+ .statDetail tr{padding:8px 0;border-bottom:1px solid var(--rule)}
+ .statDetail td,.statDetail td:last-child{display:flex;gap:10px;justify-content:space-between;width:auto;text-align:right;height:auto;border:0;padding:3px 0;font-size:13px}
+ .statDetail td:before{content:attr(data-label);color:var(--stat-muted);white-space:nowrap}
+}
+@container stats (max-width:340px){
+ .statCards{--stat-pad:9px}.statValue{font-size:22px}.statSpark{width:24%;right:7px}
+ .statCaption{gap:4px}.statYesterday{font-size:11px}.statYesterday b{margin:0}
+ .statPanels{--stat-pad:10px}.statText b{font-size:12px}
+}
 .showMobile,.backdrop{display:none}
 .compact .group{padding-top:14px}.compact .group+.group{margin-top:14px}.compact .field{margin-bottom:12px}
 .enlarged #stage{position:fixed;inset:0;z-index:10}.enlarged #stageHead{padding:0 max(18px,calc((100vw - 680px)/2))}
@@ -1657,7 +1818,7 @@ const initial={
  paths:['本院通用小程序码','公众号菜单接入'],requests:{},qr:'本院码',customLogo:'',customBg:'',customCover:'',tagText:'院内药',inputRef:'',sceneScope:'对话首页'
 };
 const clone=x=>JSON.parse(JSON.stringify(x));
-let S=withPresets({...clone(initial),...saved.data}),tab=0,mod=saved.module||'A',part=saved.part||'default',scene=saved.scene||'home',lastId=saved.lastId||'',backScene='',noticeTimer,lastText='',filter={module:'',state:'',owner:'',search:''};
+let S=withPresets({...clone(initial),...saved.data}),tab=0,mod=saved.module||'dash',part=saved.part||'default',scene=saved.scene||'home',lastId=saved.lastId||'',backScene='',noticeTimer,lastText='',filter={module:'',state:'',owner:'',search:''};
 const faq=()=>S.questions[S.activeQuestion]||{q:'',answer:'',faqType:'医院标准答复',recommend:false,related:false};
 const fieldOwner=k=>['q','answer'].includes(k)?faq():S;
 let faqSheetOpen=false,faqCollapsed=false,editingRec=-1;
@@ -1749,42 +1910,460 @@ const areas={config:'医院个性化配置',dash:'仪表盘',E:'药品管理',J:
 const defaults={A:['医院资料','home'],B:['数智人','home'],C:['对话首页','home'],R:['首页推荐','home'],D:['快捷入口','home'],G:['医院问答','faq'],K:['图文管理','knowledge'],I:['I03','paper'],H:['公众号菜单接入','home'],Q:['本院通用小程序码','home'],E:['药品展示','medicine'],J:['缺药登记','shortage'],dash:['仪表盘','home']};
 const paperNames={I03:'台卡',I02:'药房窗口贴',I04:'海报',I06:'易拉宝与导诊立牌',I07:'药袋贴与随袋卡',I01:'上线推文',I09:'公众号封面与电子屏',I05:'创口贴宣传外套'};
 const business={};
-const navGroups=[['start','home','首页',[['dash','仪表盘'],['profile','个人信息']]],['config','settings','医院个性化配置'],['data','wechat','数据管理',[...['问答日志','浏览记录','用户列表','用户反馈','用药提醒','相互作用','药师咨询','购药需求'].map(x=>['outside',x]),['J','缺药登记']]],['E','align-left','药品管理'],['outside','file','药品说明书'],['K','book','科普管理'],['launch','qrcode','推广与落地',[['Q','小程序码'],['I','推广物料'],['H','对接指南']]]];
+const dataPages={questions:'问答日志',visits:'浏览记录',users:'用户列表',feedback:'用户反馈',reminders:'用药提醒',interactions:'相互作用',consults:'药师咨询',shortages:'缺药登记'};
+const navGroups=[['start','home','首页',[['dash','仪表盘'],['profile','个人信息']]],['config','settings','医院个性化配置'],['data','wechat','数据管理',Object.entries(dataPages)],['E','align-left','药品管理'],['outside','file','药品说明书'],['K','book','科普管理'],['launch','qrcode','推广与落地',[['Q','小程序码'],['I','推广物料'],['H','link','对接指南']]]];
 let expanded='',large=false,previousConfig='A',persisted=null,revision=0,busy=false,undoReset=null;
 function group(){return mainTabs[mod]?'config':mod}
 function header(){
- el('header').innerHTML=`<button class="sysBrand" data-a="dash">${art('system')}<span>AI数智人药师</span></button>${sq('menu','menu','打开菜单','showMobile')}<div class="breadcrumb">${group()==='config'?areas.config:areas[group()]}</div><div class="toolbar"><span class="versionTag" title="参考后台版本">v3.1.26</span>${sq('search','search','搜索功能')}${sq(document.fullscreenElement?'fullscreen-exit':'fullscreen','full','切换全屏','desktopOnly')}${sq('notification','notices','申请记录','desktopOnly')}${sq('settings','preferences','后台设置','desktopOnly')}${button(art('system'),'profile','','userMark','aria-label="本院信息"')}</div>`;
+ el('header').innerHTML=`<button class="sysBrand" data-a="dash">${art('system')}<span>AI数智人药师</span></button>${sq('menu','menu','打开菜单','showMobile')}<div class="breadcrumb">${overview.detail?'数据管理':areas[group()]}</div><div class="toolbar"><span class="versionTag" title="参考后台版本">v3.1.26</span>${sq('search','search','搜索功能')}${sq(document.fullscreenElement?'fullscreen-exit':'fullscreen','full','切换全屏','desktopOnly')}${sq('notification','notices','申请记录','desktopOnly')}${sq('settings','preferences','后台设置','desktopOnly')}${button(art('system'),'profile','','userMark','aria-label="本院信息"')}</div>`;
  hydrate(el('header'));
 }
 function menu(){
  el('rail').innerHTML='<div class="railScroll">'+navGroups.map(([id,i,t,kids])=>{
- const open=expanded===id,active=group()===id||kids?.some(([k])=>k===mod);
+ const selected=overview.detail?.key||(mod==='J'?'shortages':mod);
+ const open=expanded===id,active=group()===id||kids?.some(([k])=>k===selected);
  let out=button(ui(i)+'<span>'+t+'</span>'+(kids?ui(open?'up':'down'):''),kids?'section':id==='outside'?'outside':'route',id,'railItem'+(active?' active':'')+(kids?' parent':''),kids?'aria-expanded="'+open+'"':id==='outside'?'aria-disabled="true" title="原后台功能，本地演示不含此页面"':pressed(active));
- if(kids&&open)out+=kids.map(([k,x])=>button(x,k==='outside'||k==='profile'?k:'route',k,'railSub'+(mod===k?' active':''),k==='outside'?'aria-disabled="true" title="原后台功能，本地演示不含此页面"':pressed(mod===k))).join('');return out
+ if(kids&&open)out+=kids.map(([k,x])=>button(x,dataPages[k]?'statList':k==='profile'?k:'route',k,'railSub'+(selected===k?' active':''),pressed(selected===k))).join('');return out
  }).join('')+'</div>'+button(ui(document.body.classList.contains('fold')?'menu-unfold':'menu-fold')+'<span>收起菜单</span>','fold','','foldBtn','aria-label="切换侧栏宽度"');
 }
 function chrome(){
  header();menu();let g=group();
- el('crumb').innerHTML=button('仪表盘','dash','','pageTab '+(g==='dash'?'current':''))+(g==='dash'?'':'<div class="pageTab current">'+areas[g]+sq('close','dash','关闭当前页')+'</div>')+'<div class="grow"></div>'+sq('apps','search','功能导航');
- el('pageHeading').innerHTML=`<div class="headLeft"><h1>${areas[g]}</h1><button class="demoBadge" data-a="about" title="查看本地演示说明">本地演示</button><span id="saveState" role="status"></span></div>`+(mod==='dash'?button('进入个性化配置','route','config','button primary'):'<div class="commands">'+button('恢复默认','reset','','link soft')+sq('download','download','下载方案','exportIcon')+button('保存草稿','draft','','button')+button('发布配置','publish','','button primary')+'</div>');
+ const detail=overview.detail;
+ const title=detail?dataPages[detail.key]:areas[g];
+ const onDashboard=g==='dash'&&!detail;
+ el('crumb').innerHTML=button('仪表盘','dash','','pageTab '+(onDashboard?'current':''))+(onDashboard?'':'<div class="pageTab current">'+title+sq('close','dash','关闭当前页')+'</div>')+'<div class="grow"></div>'+sq('apps','search','功能导航');
+ el('workspace').classList.toggle('dashMode',g==='dash');
+ el('pageHeading').innerHTML=g==='dash'?overview.heading():`<div class="headLeft"><h1>${areas[g]}</h1><button class="demoBadge" data-a="about" title="查看本地演示说明">本地演示</button><span id="saveState" role="status"></span></div>`+'<div class="commands">'+button('恢复默认','reset','','link soft')+sq('download','download','下载方案','exportIcon')+button('保存草稿','draft','','button')+button('发布配置','publish','','button primary')+'</div>';
+ if(g==='dash')hydrate(el('pageHeading'));
  el('dashboard').hidden=mod!=='dash';el('editor').hidden=mod==='dash';
- document.title=areas[g]+' - AI数智人药师';
+ document.title=title+' - AI数智人药师';
 }
-function dashboard(){
- el('dashboard').innerHTML=`<div class="hospitalWelcome">${brand()}<div><h2>${name()}</h2><p>${persisted?.published?'本地发布版本已保存':'当前方案尚未发布'} · 本地原型仅展示配置相关入口</p></div></div><h2>常用配置</h2><div class="dashGrid">${[['A','settings','医院资料'],['B','robot','数智人'],['D','apps','功能入口'],['E','align-left','药品管理'],['K','book','科普管理'],['I','qrcode','推广物料'],['H','link','对接指南']].map(([k,i,n])=>button(ui(i)+n+ui('right'),'route',k,'dashItem')).join('')}</div>`;hydrate(el('dashboard'))
-}
-function choose(k){
+const overview=(()=>{
+ const metrics={
+  users:{label:'累计用户数',daily:'新增用户',unit:'人',yesterday:'昨日新增',color:'#0b9e8b',icon:'user'},
+  visits:{label:'累计访问人次',daily:'访问人次',unit:'人次',yesterday:'昨日访问',color:'#3564f5',icon:'eye'},
+  questions:{label:'累计提问次数',daily:'提问次数',unit:'次',yesterday:'昨日提问',color:'#8054e4',icon:'wechat'},
+  shortages:{label:'累计缺药登记',daily:'缺药登记',unit:'条',yesterday:'昨日新增',color:'#e88025',icon:'file'}
+ };
+ const services={
+  reminders:['history','#3768ed','条'],interactions:['swap','#8048df','次'],
+  consults:['customer-service','#099780','次'],feedback:['edit','#e47a29','条']
+ };
+ const keys=Object.keys(metrics);
+ const number=n=>n.toLocaleString('zh-CN');
+ const day=86400000;
+ const yesterday=Math.floor((Date.now()+8*3600000)/day)-1;
+ const date=i=>new Date((yesterday+i-last)*day).toISOString().slice(0,10);
+ const short=i=>date(i).slice(5).replace('-','/');
+ const rangeText=(a,b)=>date(a)+(a===b?'':' 至 '+date(b));
+ const daily={
+  users:[
+   2,3,5,5,6,3,3,1,3,4,4,4,4,3,3,3,5,5,7,6,3,3,5,5,5,6,6,3,2,4,
+   6,4,6,4,2,3,4,7,5,6,5,4,4,4,7,4,7,7,4,3,7,4,8,4,5,3,5,4,6,7,
+   7,5,5,4,5,6,6,6,8,4,4,4,6,6,6,7,5,4,8,7,9,5,5,6,4,6,5,4,10,6,
+   3,3,8,5,5,6,7,5,5,5,8,7,8,6,6,4,8,7,6,6,7,5,3,9,7,9,10,5,7,4,
+   7,10,9,12,5,8,3,6,10,8,7,9,4,5,7,10,9,8,7,5,6,7,7,10,11,10,6,3,9,7,
+   3,6,7,5,8,7,4,5,7,9,10,7,5,6,8,10,9,12,10,6,6,9,10,7,5,8,10,12,7,2
+  ],
+  visits:[
+   5,8,8,10,10,8,6,6,11,12,12,13,7,5,6,5,8,10,13,7,6,8,11,8,13,11,12,5,4,12,
+   10,10,8,12,9,6,8,10,10,8,14,8,9,12,14,10,13,8,9,5,14,12,13,10,9,11,8,9,15,18,
+   11,9,11,9,13,9,14,12,9,10,5,10,12,15,16,11,12,8,12,17,11,17,17,12,10,16,14,11,19,12,
+   7,10,11,15,16,18,17,11,9,18,10,13,12,13,11,9,16,13,18,15,18,14,7,17,14,17,14,12,12,6,
+   17,19,15,22,16,14,12,13,16,17,17,12,7,12,10,13,17,22,21,9,12,15,19,20,13,18,10,10,14,16,
+   10,13,17,15,20,18,11,12,17,21,24,20,15,13,18,22,20,26,22,17,14,19,21,18,16,21,25,28,19,4
+  ],
+  questions:[
+   2,3,4,3,6,4,3,3,2,5,4,5,5,3,3,4,5,4,5,3,4,3,4,7,3,4,6,3,4,3,
+   6,5,7,4,4,4,6,3,5,4,5,4,2,5,4,5,8,4,3,4,6,6,6,7,5,3,3,4,6,8,
+   4,7,5,3,5,4,6,5,6,5,5,7,7,5,5,5,5,3,5,4,7,5,8,4,3,7,7,7,7,5,
+   3,3,5,5,9,5,8,7,3,7,6,10,6,8,7,2,7,8,7,10,8,3,4,8,7,9,9,9,5,4,
+   8,6,7,7,5,3,4,9,6,8,8,10,3,5,8,6,7,10,9,6,3,8,6,9,10,9,7,4,9,8,
+   6,9,10,8,12,11,7,7,10,14,13,11,9,7,12,13,16,15,14,10,8,11,13,12,9,12,17,16,12,0
+  ],
+  shortages:[
+   0,1,0,1,1,0,1,0,1,0,1,1,0,1,0,0,1,1,1,0,1,0,1,0,1,1,1,0,1,0,
+   1,1,1,1,0,0,1,1,0,1,1,0,1,0,1,0,1,1,1,0,1,1,0,1,0,1,0,1,1,1,
+   0,1,1,0,1,1,1,0,1,1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,1,1,1,1,
+   1,0,1,1,1,1,1,0,1,1,0,1,1,1,1,0,1,1,1,1,1,1,0,1,1,1,2,1,0,1,
+   1,1,1,2,1,0,1,1,2,1,1,1,0,1,1,1,2,1,1,1,0,1,1,1,1,1,1,0,2,1,
+   1,1,2,1,3,2,0,1,2,3,2,1,0,1,1,3,2,2,3,1,0,1,2,1,0,1,3,2,1,1
+  ]
+ };
+ const last=daily.users.length-1;
+ const earliest=last-89;
+ const periods=[7,30];
+ let start=last-29,end=last,preset=30,ranking='visits',current=null,returnTop=0;
+ const selected=new Set(keys);
+ const records=Object.fromEntries(Object.keys(dataPages).map(k=>[k,[]]));
+ // 180 个完整自然日的离线样例，按北京时间对齐到昨天。所有明细与统计共用这批记录。
+ function buildSample(){
+  const medicines=['盐酸二甲双胍缓释片','阿托伐他汀钙片','苯磺酸氨氯地平片','雷米普利片','头孢丙烯片','布洛芬缓释胶囊','阿莫西林胶囊','阿司匹林肠溶片'];
+  const common=defaultHomePrompts.map(p=>({q:p.q,drug:recMedicineById.get(p.medicineId).name}));
+  const prompts=[
+   common[2],common[1],{q:initial.questions[1].q},common[0],{q:initial.questions[0].q},
+   {q:'阿托伐他汀钙片什么时候服用？',drug:medicines[1]},
+   {q:'苯磺酸氨氯地平片漏服了怎么办？',drug:medicines[2]},
+   {q:'布洛芬缓释胶囊的注意事项有哪些？',drug:medicines[5]},
+   {q:'怎么查看我的处方？'},{q:'药品说明书在哪里看？'},
+   {q:'阿司匹林肠溶片应如何保存？',drug:medicines[7]}
+  ];
+  let seed=27;
+  function pick(weights){
+   seed=seed*16807%2147483647;
+   return weights.findIndex(limit=>seed/2147483647<limit);
+  }
+  for(let i=0;i<=last;i++){
+   for(const k of keys){
+    const count=daily[k][i];
+    for(let j=0;j<count;j++){
+     const r={i};
+     if(k==='visits')r.drug=medicines[pick([.267,.463,.62,.746,.844,.909,.962,1])];
+     if(k==='questions'){
+      Object.assign(r,prompts[pick([.22,.41,.535,.705,.8,.855,.9,.94,.966,.983,1])]);
+      if(r.drug){
+       const secondary=pick([.09,.16,.22,1]);
+       const suffix=['需要冷藏吗？','可以和其他药一起服用吗？','忘记服用怎么办？'][secondary];
+       if(suffix)r.q=r.drug+suffix;
+      }
+     }
+     records[k].push(r);
+    }
+   }
+  }
+  const needs=[1,0,3,1,5,4,0,1,2,7,3,5,1,6,2,0,1,4,7,1];
+  records.shortages.forEach((r,n)=>{
+   const index=needs[(n*7+Math.floor(n/20))%needs.length];
+   r.drug=medicines[index];
+   r.quantity=1+(n*5+r.i)%3;
+   r.maker='示例药企 '+String.fromCharCode(65+index);
+  });
+  records.reminders.push({i:last-4,drug:medicines[0],status:'进行中'},{i:last-18,drug:medicines[1],status:'已结束'});
+  records.interactions.push({i:last-9,drug:medicines[2],second:medicines[3]});
+  records.feedback.push({i:last-3,rating:'4 星',text:'希望增加药品搜索提示'},{i:last-16,rating:'3 星',text:'建议放大说明书文字'},{i:last-21,rating:'5 星',text:'药房咨询入口很方便'});
+  for(const list of Object.values(records)){
+   list.sort((a,b)=>b.i-a.i);
+   list.forEach((r,n)=>r.id=String(list.length-n).padStart(4,'0'));
+  }
+ }
+ buildSample();
+ const within=(k,a=start,b=end)=>records[k].filter(r=>r.i>=a&&r.i<=b);
+ const sum=values=>values.reduce((s,v)=>s+v,0);
+ const periodLength=()=>end-start+1;
+ function topFive(items,field){
+  const counts=new Map();
+  for(const row of items){
+   const value=row[field]?.trim();
+   if(value)counts.set(value,(counts.get(value)||0)+1);
+  }
+  return [...counts].sort((a,b)=>b[1]-a[1]).slice(0,5);
+ }
+
+ function heading(){
+  const badge=button('示例数据'+ui('info-circle'),'statInfo','','statBadge','aria-label="示例数据及统计口径"');
+  if(current)return `<div class="statIdentity"><h1>${dataPages[current.key]}</h1>${badge}</div>`+button(ui('arrow-left')+'返回仪表盘','dash','','button');
+  return `<div class="statIdentity">${brand()}<h1 title="${name()}">${name()}</h1>${badge}<span class="statAsOf">截至 ${date(last)}</span></div>
+   <div class="statTools">${button(ui('apps')+'常用配置','statLinks','','button')}${button(ui('settings')+'进入个性化配置','route','config','button primary')}</div>`;
+ }
+ function showDefinitions(){
+  modal(dialogTitle('示例数据及统计口径')+`<div class="statInfo">
+   <p>本页使用虚构的记录演示本院运营情况，未连接医院后台。统计截至北京时间 ${date(last)}。</p>
+   <h3>累计数据</h3><p>四张卡片汇总全部 180 天示例记录。数字下方为昨日数量，右侧小图为近 7 天走势。切换分析日期不会改变累计数据。</p>
+   <h3>使用趋势</h3><p>示例按首次扫码统计新增用户，每条药品浏览记录计一次访问，每条问答日志计一次提问。医院后台的「购药需求」对应缺药登记，统计的是登记条数，不代表登记药品数量或实际库存。</p>
+   <h3>周期与排行</h3><p>可选最近 90 天内的完整日期。上期为紧邻所选日期之前的等长时段。热门药品按通用名汇总，高频问题按相同问题文字统计。用户反馈按提交条数统计，评分只在明细中展示。</p>
+  </div>`);
+ }
+ function showLinks(){
+  const links=[['A','settings','医院资料'],['B','robot','数智人'],['D','apps','功能入口'],['R','list','首页推荐'],['G','wechat','医院问答'],['E','align-left','药品管理'],['K','book','科普管理'],['I','qrcode','推广物料'],['H','link','对接指南']];
+  modal(dialogTitle('常用配置')+'<p class="sub">'+name()+' · '+(persisted?.published?'本地发布版本已保存':'当前方案尚未发布')+'</p><div class="statLinks">'+links.map(([k,i,t])=>button(ui(i)+t,'route',k,'button')).join('')+'</div>');
+ }
+ function spark(k){
+  const series=daily[k].slice(-7),max=Math.max(...series,1);
+  const path=series.map((v,i)=>`${i?'L':'M'}${i*16} ${34-30*v/max}`).join('');
+  return `<svg class="statSpark" viewBox="-2 0 100 38" role="img" aria-label="近7天 ${series.join('、')}"><title>近7天 · ${series.join('、')}</title>
+   <defs><linearGradient id="spark-${k}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs>
+   <path d="${path}V38H0Z" fill="url(#spark-${k})"/><path d="${path}" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/></svg>`;
+ }
+ function totals(){
+  return '<div class="statCards">'+keys.map(k=>{
+   const m=metrics[k];
+   const label=`<span class="statCaption"><i class="statIcon">${ui(m.icon)}</i>${m.label}${ui('right')}</span>
+    <span class="statValue">${number(records[k].length)}<small>${m.unit}</small></span>
+    <span class="statYesterday">${m.yesterday} <b>${daily[k][last]}</b></span>${spark(k)}`;
+   return button(label,'statList',k,'statCard statBox',`style="--series:${m.color}" title="查看${dataPages[k]}"`);
+  }).join('')+'</div>';
+ }
+ function filters(){
+  return `<div class="statFilter"><div class="statPeriod"><h2>使用数据分析</h2><span>${rangeText(start,end)}</span></div>
+   <div class="statSwitch" role="group" aria-label="分析日期">${periods.map(n=>button('近'+n+'天','statPeriod',n,'',pressed(preset===n))).join('')}${button(icon('calendar')+'自定义','statCustom','','',pressed(!preset))}</div></div>`;
+ }
+ function selectDates(){
+  const dateField=(id,title,value)=>`<label>${title}<input class="entry" type="date" id="${id}" min="${date(earliest)}" max="${date(last)}" value="${date(value)}" required></label>`;
+  modal(dialogTitle('自定义日期')+`<form id="statRangeForm" novalidate>
+    <p class="sub">可选 ${rangeText(earliest,last)}，含起止日。</p>
+    <div class="statDates">${dateField('statFrom','开始日期',start)}${dateField('statTo','结束日期',end)}</div>
+    <p id="statError" role="alert"></p>
+    <div class="row end">${button('取消','close','','button')}<button class="button primary" type="submit">应用</button></div>
+   </form>`);
+  el('statRangeForm').onsubmit=e=>{
+   e.preventDefault();
+   const from=el('statFrom'),to=el('statTo'),invalid=[from,to].find(f=>!f.validity.valid);
+   if(invalid||from.value>to.value){
+    el('statError').textContent=invalid?'请在可选范围内填写完整日期':'结束日期不能早于开始日期';
+    (invalid||to).focus();return;
+   }
+   start=last+from.valueAsNumber/day-yesterday;
+   end=last+to.valueAsNumber/day-yesterday;
+   preset=0;popDialog.close();refresh('statCustom');
+  };
+ }
+ function rankingPanel(){
+  const list=within(ranking),missing=list.filter(r=>!r.drug).length;
+  const options={visits:'浏览',questions:'咨询',shortages:'缺药'};
+  const switches=Object.entries(options).map(([key,title])=>button(title,'statRank',key,'',pressed(ranking===key))).join('');
+  const shortage=ranking==='shortages';
+  let caption='';
+  if(ranking==='questions'&&list.length)caption='仅统计已关联药品的提问'+(missing?'，未关联 '+missing+' 条':'');
+  if(shortage&&list.length)caption='按登记条数排名，同一条登记多件只计 1 条';
+  const rows=topFive(list,'drug'),max=rows[0]?.[1];
+  const bars=rows.map(([drug,n],i)=>button(`<span class="rankNumber">${i+1}</span>
+   <span class="rankBody"><span>${safe(drug)}<b>${n} ${shortage?'条':'次'}</b></span><i><span style="width:${n/max*100}%"></span></i></span>`,'statDrug',drug,'statDrug',`title="查看${safe(drug)}的${dataPages[ranking]}"`)).join('');
+  return `<section class="statBox statRank" style="--series:${metrics[ranking].color}">
+   <div class="statHeading"><h3>热门药品 <small>TOP 5</small></h3><div class="statSwitch" role="group" aria-label="药品排行">${switches}</div></div>
+   <div class="statBars">${bars||empty(shortage?'该时段暂无缺药登记':'该时段暂无关联药品的记录')}</div>
+   ${caption?`<div class="statFoot">${caption}</div>`:''}
+  </section>`;
+ }
+ function empty(t){return `<div class="statEmpty">${ui('file')}${t}</div>`}
+ function frequencyPanel(){
+  const items=topFive(within('questions'),'q');
+  return `<section class="statBox statFreq"><div class="statHeading"><h3>高频咨询问题</h3>${button('全部问答'+ui('right'),'statDrill','questions','link')}</div>
+   ${items.length?items.map(([q,n],i)=>{
+    const rec=records.questions.some(r=>r.q===q&&r.drug);
+    return `<div class="statQuery">${button(`<span class="rankNumber">${i+1}</span><span>${safe(q)}</span><b>${n} 次</b>`,'statQuestion',q,'statText','title="查看相关提问"')}
+     ${button((rec?'首页推荐':'医院问答')+ui('right'),rec?'statRecommend':'statFaq',q,'link',`title="前往${rec?'首页推荐':'医院问答'}配置"`)}</div>`;
+   }).join(''):empty('该时段暂无提问')}</section>`;
+ }
+ function servicePanel(){
+  return `<section class="statBox statService"><div class="statHeading"><h3>药学服务使用情况</h3></div>
+   <div class="serviceStats">${Object.entries(services).map(([k,[pic,color,unit]])=>
+    button(`<span class="statIcon">${ui(pic)}</span><span>${dataPages[k]}</span><b>${within(k).length} <small>${unit}</small></b>${ui('right')}`,'statDrill',k,'statServiceItem',`style="--series:${color}"`)
+   ).join('')}</div></section>`;
+ }
+
+ let comparing=false,focusMetric='visits';
+ const values=(k,prior=false)=>{
+  const shift=prior?periodLength():0;
+  return daily[k].slice(start-shift,end-shift+1);
+ };
+ function series(){
+  const active=comparing?[focusMetric]:[...selected];
+  const lines=active.map(k=>({data:values(k),color:metrics[k].color,label:metrics[k].daily,unit:metrics[k].unit}));
+  if(comparing)lines.push({...lines[0],data:values(focusMetric,true),label:'上期',prior:true});
+  return lines;
+ }
+ function comparison(){
+  const currentTotal=sum(values(focusMetric)),previous=sum(values(focusMetric,true)),delta=currentTotal-previous;
+  const change=previous?(delta>0?'+':'')+(100*delta/previous).toFixed(1)+'%':(delta?'新增 '+delta:'持平');
+  return `<div class="statCompare" style="--series:${metrics[focusMetric].color}"><span>本期 ${number(currentTotal)}</span><span>上期 ${number(previous)}</span><b>${change}</b><small>${rangeText(start-periodLength(),start-1)}</small></div>`;
+ }
+ function trendPanel(){
+  const switches=keys.map(k=>{
+   const m=metrics[k],on=comparing?focusMetric===k:selected.has(k);
+   return button(`<i></i>${m.daily}<b>${number(sum(values(k)))}</b>`,'statMetric',k,'statMetric',`style="--series:${m.color}" ${pressed(on)} title="${comparing?'对比':'显示或隐藏'}${m.daily}"`);
+  }).join('');
+  return `<section class="statBox statTrend"><div class="statHeading"><h3>使用趋势</h3>
+   ${button('<i></i>对比上期','statCompare','','statToggle',`role="switch" aria-checked="${comparing}"`)}</div>
+   <div class="statLegend" role="group" aria-label="趋势指标">${switches}</div>
+   ${comparing?comparison():''}
+   <div class="statPlot" id="statPlot" tabindex="0" role="group" aria-label="每日趋势，方向键查看每天数据，回车查看明细"></div></section>`;
+ }
+ let cursor=-1;
+ function drawPlot(){
+  const plot=el('statPlot');
+  if(!plot||!plot.clientWidth)return;
+  cursor=-1;
+  const w=plot.clientWidth,h=plot.clientHeight,pad=29,right=17,base=h-26;
+  const lines=series(),days=periodLength();
+  const peak=Math.max(1,...lines.flatMap(s=>s.data));
+  const step=peak<=4?1:peak<=10?2:peak<=30?5:10;
+  const divisions=Math.max(3,Math.ceil(peak/step));
+  const top=days===1?18:10;
+  const x=j=>days>1?pad+j*(w-pad-right)/(days-1):Math.round(w/2);
+  const y=v=>base-(base-top)*v/(divisions*step);
+  const ticks=Math.min(days,Math.max(2,Math.floor((w-pad-right)/65)+1));
+  const grid=Array.from({length:divisions+1},(_,j)=>{
+   const py=y(j*step);
+   return `<text x="${pad-9}" y="${py+4}" text-anchor="end">${j*step}</text><line x1="${pad}" x2="${w-right}" y1="${py}" y2="${py}" ${j?'stroke-dasharray="3 4"':''}/>`;
+  }).join('');
+  const labels=Array.from({length:ticks},(_,j)=>{
+   const i=ticks===1?0:Math.round((days-1)*j/(ticks-1));
+   return `<text x="${x(i)}" y="${h-3}" text-anchor="middle">${short(start+i)}</text>`;
+  }).join('');
+  const paths=lines.map(({label,color,data,prior},index)=>{
+   if(days===1){
+    const span=Math.min(72,(w-pad-right)/lines.length),bw=span*.55;
+    const center=w/2+(index-(lines.length-1)/2)*span,py=y(data[0]);
+    return `<rect x="${center-bw/2}" y="${py}" width="${bw}" height="${base-py}" rx="3" fill="${color}" opacity="${prior?0.38:0.9}"/><text class="statSingle" x="${center}" y="${py-6}" text-anchor="middle">${data[0]}</text>`;
+   }
+   const path=data.map((n,j)=>`${j?'L':'M'}${x(j).toFixed(2)} ${y(n).toFixed(2)}`).join('');
+   const area=!prior&&(lines.length===1||comparing)?`<defs><linearGradient id="trendShade" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".15"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs><path fill="url(#trendShade)" d="${path} V${base} H${pad} Z"/>`:'';
+   const points=days<=10?data.map((n,j)=>`<circle cx="${x(j)}" cy="${y(n)}" r="${prior?5:3.4}" fill="white" stroke="${color}" stroke-width="2"/>`).join(''):'';
+   return `${area}<g opacity="${prior?0.54:1}"><path d="${path}" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" ${prior?'stroke-dasharray="5 6"':''}/>${points}</g>`;
+  }).join('');
+  plot.innerHTML=`<svg width="${w}" height="${h}" aria-hidden="true">${grid}${labels}${paths}<g class="statGuide"></g></svg><div class="statTip" aria-live="polite" hidden></div>`;
+  const tip=plot.querySelector('.statTip'),guide=plot.querySelector('.statGuide');
+  function hide(){cursor=-1;tip.hidden=true;guide.replaceChildren()}
+  function show(j){
+   j=Math.min(Math.max(j,0),days-1);
+   if(cursor===j)return;
+   cursor=j;
+   const px=x(j);
+   if(days>1)guide.innerHTML=`<line x1="${px}" x2="${px}" y1="${top}" y2="${base}" stroke-dasharray="4 3"/>`+lines.map(s=>`<circle r="4.2" cx="${px}" cy="${y(s.data[j])}" fill="${s.color}" stroke="#fff" stroke-width="2"/>`).join('');
+   tip.innerHTML=`<b>${date(start+j)}</b>`+lines.map(s=>`<div><i style="background:${s.color}"></i>${s.prior?'上期 '+short(start+j-days):s.label}<strong>${s.data[j]} ${s.unit}</strong></div>`).join('')+'<small>查看当日明细 ›</small>';
+   tip.hidden=false;
+   tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,px>w/2?px-tip.offsetWidth-14:px+14))+'px';
+  }
+  const atPointer=e=>show(Math.round((e.clientX-plot.getBoundingClientRect().left-pad)*(days-1)/(w-pad-right)));
+  let repeatTap=false;
+  plot.onpointermove=atPointer;
+  plot.onpointerdown=e=>{
+   const previous=cursor;atPointer(e);
+   repeatTap=cursor===previous&&previous>=0;
+  };
+  plot.onpointerleave=e=>{if(e.pointerType==='mouse')hide()};
+  plot.onfocus=()=>{if(cursor<0)show(days-1)};
+  plot.onblur=hide;
+  plot.onkeydown=e=>{
+   if(e.key==='Escape')return hide();
+   if(e.key==='Enter'&&cursor>=0){e.preventDefault();return dayDetail(start+cursor)}
+   const move={ArrowLeft:cursor<0?days-1:cursor-1,ArrowRight:cursor+1,Home:0,End:days-1};
+   if(Object.hasOwn(move,e.key)){e.preventDefault();show(move[e.key])}
+  };
+  plot.onclick=e=>{
+   if(e.pointerType==='touch'&&!repeatTap)return;
+   atPointer(e);dayDetail(start+cursor);
+  };
+ }
+ const observer=new ResizeObserver(drawPlot);
+ function dayDetail(i){
+  const fields=keys.filter(k=>comparing?k===focusMetric:selected.has(k)).map(k=>button(`${metrics[k].daily}<b>${daily[k][i]} ${metrics[k].unit}</b>`+ui('right'),'statDay',k+'/'+i,'statServiceItem')).join('');
+  modal(dialogTitle(date(i)+' · 使用明细')+`<div class="statDay">${fields}</div>`);
+ }
+
+ const columns={
+  users:{id:'用户编号',i:'首次扫码日期'},
+  visits:{id:'记录编号',drug:'药品通用名',i:'浏览日期'},
+  questions:{id:'记录编号',q:'用户提问',drug:'询问药品',i:'提问日期'},
+  shortages:{id:'登记编号',drug:'药品通用名',maker:'厂家',quantity:'登记数量',i:'登记日期'},
+  reminders:{id:'提醒编号',drug:'药品通用名',status:'状态',i:'创建日期'},
+  interactions:{id:'记录编号',drug:'药品 A',second:'药品 B',i:'询问日期'},
+  consults:{id:'咨询编号',drug:'咨询药品',i:'咨询日期'},
+  feedback:{id:'反馈编号',rating:'评分',text:'反馈内容',i:'反馈日期'}
+ };
+ function openDetail(key,from=0,to=last,field='',value=''){
+  if(!current)returnTop=mod==='dash'?el('dashboard').scrollTop:0;
+  choose('dash',{key,from,to,field,value,page:1});
+ }
+ function detailPanel(){
+  const {key,from,to,field,value,page}=current;
+  const list=within(key,from,to).filter(r=>!field||r[field]===value);
+  const headers=Object.entries(columns[key]),perPage=10,pages=Math.ceil(list.length/perPage);
+  const scope=from===0&&to===last&&!field?'全部示例记录':rangeText(from,to);
+  const reset=from||to!==last||field?button('查看全部','statList',key,'link'):'';
+  const preview=key==='shortages'?button(ui('eye')+'预览登记页','route','J','link'):'';
+  const title=`<div class="statDetailTitle"><span>${scope}</span>${field?`<strong>${safe(value)}</strong>`:''}<span>共 ${number(list.length)} 条</span>${reset}${preview}</div>`;
+  const body=list.slice((page-1)*perPage,page*perPage).map(r=>'<tr>'+headers.map(([key,label])=>`<td data-label="${label}">${key==='i'?date(r.i):safe(r[key]||'未关联')}</td>`).join('')+'</tr>').join('');
+  const pagination=pages>1?`<div class="statPager">${button(ui('left'),'statPage',page-1,'button small','aria-label="上一页"'+(page===1?' disabled':''))}<span>${page} / ${pages}</span>${button(ui('right'),'statPage',page+1,'button small','aria-label="下一页"'+(page===pages?' disabled':''))}</div>`:'';
+  const table=`<table aria-label="${dataPages[key]}"><thead><tr>${headers.map(([,label])=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<section class="statBox statDetail">${title}${list.length?table+pagination:empty('该时段暂无'+dataPages[key]+'记录')}</section>`;
+ }
+ function render(){
+  observer.disconnect();
+  const board=el('dashboard');
+  if(current){board.innerHTML=detailPanel();return}
+  board.innerHTML=totals()+filters()+`<div class="statPanels">${trendPanel()}${rankingPanel()}${frequencyPanel()}${servicePanel()}</div>`;
+  observer.observe(el('statPlot'));
+ }
+ function refresh(action,v){
+  const board=el('dashboard');
+  const pos=board.scrollTop;
+  if(action==='statMetric'||action==='statCompare'){
+   observer.disconnect();
+   board.querySelector('.statTrend').outerHTML=trendPanel();
+   observer.observe(el('statPlot'));
+  }else if(action==='statRank')board.querySelector('.statRank').outerHTML=rankingPanel();
+  else render();
+  board.scrollTop=pos;
+  const target=[...board.querySelectorAll('[data-a]')].find(t=>t.dataset.a===action&&(v===undefined||t.dataset.v===v));
+  if(target&&!target.disabled)target.focus({preventScroll:true});
+ }
+ function act(a,v){
+  switch(a){
+   case 'statInfo':return showDefinitions();
+   case 'statRecommend':{
+    choose('R');
+    const index=homeRecRows().findIndex(item=>item.q===v);
+    if(index>=0)el('recList').children[index]?.scrollIntoView({block:'nearest'});
+    return;
+   }
+   case 'statFaq':{
+    choose('G');
+    const index=S.questions.findIndex(item=>item.q.trim()===v);
+    if(index>=0)showQuestion(index);
+    return;
+   }
+   case 'statLinks':return showLinks();
+   case 'statList':return openDetail(v);
+   case 'statDrill':return openDetail(v,start,end);
+   case 'statQuestion':return openDetail('questions',start,end,'q',v);
+   case 'statDrug':return openDetail(ranking,start,end,'drug',v);
+   case 'statDay':{
+    const [key,i]=v.split('/');
+    popDialog.close();return openDetail(key,+i,+i);
+   }
+   case 'statPage':{
+    const next=Number(v)>current.page;
+    current.page=Number(v);render();
+    const board=el('dashboard');
+    board.scrollTop=0;
+    const controls=board.querySelectorAll('.statPager button');
+    const control=controls[next?1:0];
+    (control.disabled?controls[next?0:1]:control).focus({preventScroll:true});
+    return;
+   }
+   case 'statCustom':return selectDates();
+   case 'statPeriod':preset=Number(v);end=last;start=end-preset+1;break;
+   case 'statRank':ranking=v;break;
+   case 'statCompare':
+    if(!comparing&&!selected.has(focusMetric))focusMetric=selected.values().next().value;
+    comparing=!comparing;break;
+   case 'statMetric':
+    if(comparing)focusMetric=v;
+    else if(!selected.has(v)){selected.add(v);focusMetric=v}
+    else if(selected.size>1)selected.delete(v);
+    else{hint('请至少保留一项趋势指标');return}
+    break;
+   default:return;
+  }
+  refresh(a,v);
+ }
+ return {heading,render,act,get returnTop(){return returnTop},get detail(){return current},set detail(d){current=d}};
+})();
+function choose(k,detail=null){
  if(k==='config')k=previousConfig;if(!defaults[k])return;
  if(mainTabs[k])previousConfig=k;
  if(large)zoom(false);
  chatTurns.length=0;
  previewWeek=0;faqSheetOpen=false;faqCollapsed=false;editingRec=-1;
- mod=k;[part,scene]=defaults[k];backScene='';expanded=({dash:'start',H:'launch',Q:'launch',I:'launch',J:'data'})[k]||'';
- document.body.classList.remove('menuOpen');chrome();editor();window.scrollTo(0,0);
+ const backToStats=overview.detail&&k==='dash'&&!detail;
+ overview.detail=detail;
+ mod=k;[part,scene]=defaults[k];backScene='';expanded=detail?'data':({dash:'start',H:'launch',Q:'launch',I:'launch',J:'data'})[k]||'';
+ document.body.classList.remove('menuOpen');chrome();editor();if(k==='dash')el('dashboard').scrollTop=backToStats?overview.returnTop:0;window.scrollTo(0,0);
 }
 function editor(keep=false){
  stopPreset();
- if(mod==='dash'){dashboard();return}
+ if(mod==='dash'){overview.render();return}
  const pos=el('form').scrollTop,main=mainTabs[mod];
  el('modules').innerHTML=main?Object.entries(mainTabs).map(([k,t])=>button(t,'route',k,'',pressed(mod===k))).join(''):'<span class="subpageTitle">'+areas[mod]+'</span>'+link('返回个性化配置','route','config');
  el('modules').classList.toggle('businessTitle',!main);
@@ -2399,7 +2978,7 @@ function editFields(){
  return x+heading('药品展示范围',toggle('只展示本院药品','localOnly','开启后在药品查询中隐藏目录外示例。')+toggle('展示院内药标签','showLabel')+toggle('展示本院制剂','hasPrep')+'<div class="gapTop">'+link('查看缺药登记 '+ui('right'),'route','J')+'</div>')
  }
  if(mod==='J')return heading('本院缺药登记',
-  '<p>使用系统固定页面，无需配置。</p><div class="row gapTop"><span class="sub">快捷入口'+(isShortcutActive('缺药登记')?'已启用':'未启用')+'</span>'+link('管理快捷入口','route','D')+'</div>')
+  '<p>使用系统固定页面，无需配置。</p><div class="row gapTop"><span class="sub">快捷入口'+(isShortcutActive('缺药登记')?'已启用':'未启用')+'</span>'+link('管理快捷入口','route','D')+'</div><div class="gapTop">'+button('查看登记记录'+ui('right'),'statList','shortages','link')+'</div>')
  if(mod==='K')return seg(['图文管理','视频管理'])+(part==='图文管理'?heading('本院科普图文',toggle('展示本院图文','showArticle')+field('图文标题','article',44)+pick('上传图文封面','customCover')):heading('本院科普视频',toggle('展示本院视频','showVideo')+field('视频标题','video',44)+hintLine('仅预览视频卡片，不上传或播放实际视频。')))
  if(mod==='I')return heading('推广物料','<select aria-label="物料类型" id="materialType">'+opts(Object.entries(paperNames),part)+'</select>')+(part==='I01'?heading('推文内容',field('结尾引导语','intro',40)+hintLine('自动带入医院名称、数智人昵称和欢迎语。')):heading('素材内容',field('主标题','tx',22)+field('引导语','intro',40)+field('投放位置','channel',24)+swatches('theme',{blue:'默认蓝',green:'薄荷青',purple:'浅藤紫'})+toggle('使用本院数智人形象','showArt')+toggle('显示本院码占位','showCode')+note('样稿仅供预览。正式印刷前需替换为本院通用码并试扫。')))
  if(mod==='Q')return heading('本院通用小程序码','<div class="row">'+brand()+name()+'</div>'+note('本地演示未连接正式小程序码服务。公开物料请使用本院通用码，切勿使用个人处方码。')+'<div class="gapTop">'+link('查看推广物料 '+ui('right'),'route','I')+'</div>')
@@ -2489,6 +3068,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;
  const {a,v}=t.dataset;if(t.hasAttribute('disabled'))return;
  if(['route','close','publishYes','submitRequest','resetYes','export','request','jumpSaved'].includes(a))el('pop').close();
+ if(/^stat[A-Z]/.test(a)){overview.act(a,v);return}
  switch(a){
  case 'newQ':
   S.questions.push({q:'',answer:'',recommend:false,related:false,faqType:'医院标准答复'});
