@@ -732,7 +732,7 @@ dialog.linkDialog{max-width:min(540px,94vw)}
 #dashboard{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;container:stats / inline-size;font-variant-numeric:tabular-nums;--gap:16px;--stat-pad:20px;--stat-muted:#68768b}
 #workspace.dashMode{padding-bottom:0}
 #workspace.dashMode #pageHeading{background:none;padding:2px 0 15px;min-height:0;border:0;border-radius:0}
-.statIdentity,.statTools,.statCaption,.statFilter,.statPeriod,.statHeading,.statSwitch,.statCompare,.statDetailTitle,.statPager{display:flex;align-items:center}
+.statIdentity,.statTools,.statCaption,.statFilter,.statHeading,.statSwitch,.statDetailTitle,.statPager{display:flex;align-items:center}
 .statIdentity{gap:10px;min-width:0}
 .statIdentity .brand,.statIdentity .mono{width:33px;height:33px;border-radius:50%;object-fit:contain;flex:none;background:white}
 .statIdentity .mono{display:grid;place-items:center;color:var(--accent);font-weight:600}
@@ -758,9 +758,8 @@ dialog.linkDialog{max-width:min(540px,94vw)}
 .statYesterday b{font-size:13px;font-weight:500;color:#384359;margin-left:3px}
 .statSpark{color:var(--series);position:absolute;width:min(38%,120px);bottom:19px;right:var(--stat-pad);overflow:visible}
 .statFilter{justify-content:space-between;margin:18px 0 12px;gap:12px;flex-wrap:wrap}
-.statPeriod{gap:12px}
-.statPeriod h2{font-size:16px;font-weight:600}
-.statPeriod>span{font-size:13px;color:var(--stat-muted)}
+.statFilter h2{font-size:16px;font-weight:600}
+.statPeriod{font-size:13px;color:var(--stat-muted);text-align:right;white-space:nowrap}
 .statSwitch{background:#fff;border:1px solid #e1e5ed;border-radius:5px;flex:none}
 .statSwitch button{min-height:30px;font-size:13px;padding:0 14px;color:#4c596d;border-right:1px solid #e1e5ed}
 .statSwitch button:first-child{border-radius:4px 0 0 4px}
@@ -780,11 +779,6 @@ dialog.linkDialog{max-width:min(540px,94vw)}
 .statPlot .statSingle{font-weight:600;fill:var(--ink)}
 .statTip small{display:block;font-size:11px;color:#65748d;margin-top:4px}
 .statQuery>.link:hover{text-decoration:underline}
-.statToggle{color:var(--stat-muted);font-size:13px;gap:7px}
-.statToggle i{border-radius:12px;background:#c5ccda;padding:3px;width:30px}
-.statToggle i:before{content:"";width:12px;height:12px;display:block;background:white;border-radius:50%}
-.statToggle[aria-checked=true] i{background:var(--accent)}
-.statToggle[aria-checked=true] i:before{transform:translateX(12px)}
 .statLegend{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:space-between;margin:10px 0 12px}
 .statMetric{gap:6px;min-height:28px;color:#4e5a6e;font-size:13px;border-radius:3px}
 .statMetric i,.statTip i{width:9px;height:9px;background:var(--series);border-radius:50%;flex:none}
@@ -793,11 +787,6 @@ dialog.linkDialog{max-width:min(540px,94vw)}
 .statMetric[aria-pressed=false] b{color:#818ca0;font-weight:400}
 .statMetric[aria-pressed=false] i{background:#c9d0de}
 .statMetric:hover{color:var(--accent)}
-.statCompare{gap:12px;margin:-3px 0 12px;font-size:12px;color:var(--stat-muted);flex-wrap:wrap}
-.statCompare span:before{content:"";width:15px;display:inline-block;vertical-align:middle;margin-right:5px;border-top:2px solid var(--series)}
-.statCompare span+span:before{border-top-style:dashed;opacity:.65}
-.statCompare b{color:var(--series);font-weight:600}
-.statCompare small{margin-left:auto;font-size:12px}
 .statPlot{position:relative;flex:1;min-height:190px;cursor:crosshair;touch-action:pan-y;border-radius:3px}
 .statPlot svg{position:absolute;inset:0;display:block;overflow:visible}
 .statPlot text{font-size:12px;fill:#79869a;font-family:inherit}
@@ -871,23 +860,21 @@ dialog.linkDialog{max-width:min(540px,94vw)}
  .statCard{padding-block:11px}.statSpark{width:min(34%,115px)}.statValue{font-size:24px;margin:5px 0 2px}
  .statPanels{grid-template-columns:minmax(0,1fr)}
  .statTrend{min-height:300px}
- .statPeriod{gap:6px;align-items:flex-start;flex-direction:column}.statFilter{gap:7px}
+ .statFilter{gap:7px}
  .statDrug{min-height:48px}
 }
 @container stats (max-width:550px){
  .statPanels,.statCards{gap:9px;--stat-pad:12px}
- .statPeriod{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
- .statPeriod>span{font-size:11px}
+ .statPeriod{font-size:12px}
  .statFilter{margin:14px 0 10px}.statServiceItem{min-height:48px}
  .statFilter .statSwitch{width:100%}.statFilter .statSwitch button{flex:1;padding:0 6px;white-space:nowrap}
  .statLegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 16px;margin-block:7px}
  .statMetric{justify-content:flex-start;gap:6px}
- .statCompare{gap:6px 12px}.statCompare small{margin:0}
  .statCaption{gap:6px;font-size:13px}.statIcon{width:23px;height:23px;border-radius:6px}
  .statValue{margin:7px 0 3px}.statSpark{width:28%;bottom:15px;right:10px}
  .statText,.statQuery,.statDrug{gap:6px;font-size:13px}.statText{padding-block:8px}
  .statQuery>.link{padding-left:6px;font-size:12px;gap:1px}
- .statHeading h3,.statPeriod h2{font-size:15px}
+ .statHeading h3,.statFilter h2{font-size:15px}
  .statDetail{padding:14px}.statDetailTitle{gap:6px 12px;margin-bottom:4px}
  .statDetail :is(table,tbody,tr){display:block}.statDetail thead{display:none}
  .statDetail tr{padding:8px 0;border-bottom:1px solid var(--rule)}
@@ -2133,7 +2120,7 @@ const overview=(()=>{
    <p>本页使用虚构的记录演示本院运营情况，未连接医院后台。统计截至北京时间 ${date(last)}。</p>
    <h3>累计数据</h3><p>四张卡片汇总全部 180 天示例记录。数字下方为昨日数量，右侧小图为近 7 天走势。切换分析日期不会改变累计数据。</p>
    <h3>使用趋势</h3><p>示例按首次扫码统计新增用户，每条药品浏览记录计一次访问，每条问答日志计一次提问。医院后台的「购药需求」对应缺药登记，统计的是登记条数，不代表登记药品数量或实际库存。</p>
-   <h3>周期与排行</h3><p>可选最近 90 天内的完整日期。上期为紧邻所选日期之前的等长时段。热门药品按通用名汇总，高频问题按相同问题文字统计。用户反馈按提交条数统计，评分只在明细中展示。</p>
+   <h3>周期与排行</h3><p>可选最近 90 天内的完整日期。热门药品按通用名汇总，高频问题按相同问题文字统计。用户反馈按提交条数统计，评分只在明细中展示。</p>
   </div>`);
  }
  function showLinks(){
@@ -2157,7 +2144,7 @@ const overview=(()=>{
   }).join('')+'</div>';
  }
  function filters(){
-  return `<div class="statFilter"><div class="statPeriod"><h2>使用数据分析</h2><span>${rangeText(start,end)}</span></div>
+  return `<div class="statFilter"><h2>使用数据分析</h2>
    <div class="statSwitch" role="group" aria-label="分析日期">${periods.map(n=>button('近'+n+'天','statPeriod',n,'',pressed(preset===n))).join('')}${button(icon('calendar')+'自定义','statCustom','','',pressed(!preset))}</div></div>`;
  }
  function selectDates(){
@@ -2213,31 +2200,17 @@ const overview=(()=>{
    ).join('')}</div></section>`;
  }
 
- let comparing=false,focusMetric='visits';
- const values=(k,prior=false)=>{
-  const shift=prior?periodLength():0;
-  return daily[k].slice(start-shift,end-shift+1);
- };
+ const values=k=>daily[k].slice(start,end+1);
  function series(){
-  const active=comparing?[focusMetric]:[...selected];
-  const lines=active.map(k=>({data:values(k),color:metrics[k].color,label:metrics[k].daily,unit:metrics[k].unit}));
-  if(comparing)lines.push({...lines[0],data:values(focusMetric,true),label:'上期',prior:true});
-  return lines;
- }
- function comparison(){
-  const currentTotal=sum(values(focusMetric)),previous=sum(values(focusMetric,true)),delta=currentTotal-previous;
-  const change=previous?(delta>0?'+':'')+(100*delta/previous).toFixed(1)+'%':(delta?'新增 '+delta:'持平');
-  return `<div class="statCompare" style="--series:${metrics[focusMetric].color}"><span>本期 ${number(currentTotal)}</span><span>上期 ${number(previous)}</span><b>${change}</b><small>${rangeText(start-periodLength(),start-1)}</small></div>`;
+  return [...selected].map(k=>({data:values(k),color:metrics[k].color,label:metrics[k].daily,unit:metrics[k].unit}));
  }
  function trendPanel(){
   const switches=keys.map(k=>{
-   const m=metrics[k],on=comparing?focusMetric===k:selected.has(k);
-   return button(`<i></i>${m.daily}<b>${number(sum(values(k)))}</b>`,'statMetric',k,'statMetric',`style="--series:${m.color}" ${pressed(on)} title="${comparing?'对比':'显示或隐藏'}${m.daily}"`);
+   const m=metrics[k];
+   return button(`<i></i>${m.daily}<b>${number(sum(values(k)))}</b>`,'statMetric',k,'statMetric',`style="--series:${m.color}" ${pressed(selected.has(k))} title="显示或隐藏${m.daily}"`);
   }).join('');
-  return `<section class="statBox statTrend"><div class="statHeading"><h3>使用趋势</h3>
-   ${button('<i></i>对比上期','statCompare','','statToggle',`role="switch" aria-checked="${comparing}"`)}</div>
+  return `<section class="statBox statTrend"><div class="statHeading"><h3>使用趋势</h3><span class="statPeriod">${rangeText(start,end)}</span></div>
    <div class="statLegend" role="group" aria-label="趋势指标">${switches}</div>
-   ${comparing?comparison():''}
    <div class="statPlot" id="statPlot" tabindex="0" role="group" aria-label="每日趋势，方向键查看每天数据，回车查看明细"></div></section>`;
  }
  let cursor=-1;
@@ -2262,16 +2235,16 @@ const overview=(()=>{
    const i=ticks===1?0:Math.round((days-1)*j/(ticks-1));
    return `<text x="${x(i)}" y="${h-3}" text-anchor="middle">${short(start+i)}</text>`;
   }).join('');
-  const paths=lines.map(({label,color,data,prior},index)=>{
+  const paths=lines.map(({color,data},index)=>{
    if(days===1){
     const span=Math.min(72,(w-pad-right)/lines.length),bw=span*.55;
     const center=w/2+(index-(lines.length-1)/2)*span,py=y(data[0]);
-    return `<rect x="${center-bw/2}" y="${py}" width="${bw}" height="${base-py}" rx="3" fill="${color}" opacity="${prior?0.38:0.9}"/><text class="statSingle" x="${center}" y="${py-6}" text-anchor="middle">${data[0]}</text>`;
+    return `<rect x="${center-bw/2}" y="${py}" width="${bw}" height="${base-py}" rx="3" fill="${color}" opacity="0.9"/><text class="statSingle" x="${center}" y="${py-6}" text-anchor="middle">${data[0]}</text>`;
    }
    const path=data.map((n,j)=>`${j?'L':'M'}${x(j).toFixed(2)} ${y(n).toFixed(2)}`).join('');
-   const area=!prior&&(lines.length===1||comparing)?`<defs><linearGradient id="trendShade" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".15"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs><path fill="url(#trendShade)" d="${path} V${base} H${pad} Z"/>`:'';
-   const points=days<=10?data.map((n,j)=>`<circle cx="${x(j)}" cy="${y(n)}" r="${prior?5:3.4}" fill="white" stroke="${color}" stroke-width="2"/>`).join(''):'';
-   return `${area}<g opacity="${prior?0.54:1}"><path d="${path}" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" ${prior?'stroke-dasharray="5 6"':''}/>${points}</g>`;
+   const area=lines.length===1?`<defs><linearGradient id="trendShade" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".15"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs><path fill="url(#trendShade)" d="${path} V${base} H${pad} Z"/>`:'';
+   const points=days<=10?data.map((n,j)=>`<circle cx="${x(j)}" cy="${y(n)}" r="3.4" fill="white" stroke="${color}" stroke-width="2"/>`).join(''):'';
+   return `${area}<g><path d="${path}" fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>${points}</g>`;
   }).join('');
   plot.innerHTML=`<svg width="${w}" height="${h}" aria-hidden="true">${grid}${labels}${paths}<g class="statGuide"></g></svg><div class="statTip" aria-live="polite" hidden></div>`;
   const tip=plot.querySelector('.statTip'),guide=plot.querySelector('.statGuide');
@@ -2282,7 +2255,7 @@ const overview=(()=>{
    cursor=j;
    const px=x(j);
    if(days>1)guide.innerHTML=`<line x1="${px}" x2="${px}" y1="${top}" y2="${base}" stroke-dasharray="4 3"/>`+lines.map(s=>`<circle r="4.2" cx="${px}" cy="${y(s.data[j])}" fill="${s.color}" stroke="#fff" stroke-width="2"/>`).join('');
-   tip.innerHTML=`<b>${date(start+j)}</b>`+lines.map(s=>`<div><i style="background:${s.color}"></i>${s.prior?'上期 '+short(start+j-days):s.label}<strong>${s.data[j]} ${s.unit}</strong></div>`).join('')+'<small>查看当日明细 ›</small>';
+   tip.innerHTML=`<b>${date(start+j)}</b>`+lines.map(s=>`<div><i style="background:${s.color}"></i>${s.label}<strong>${s.data[j]} ${s.unit}</strong></div>`).join('')+'<small>查看当日明细 ›</small>';
    tip.hidden=false;
    tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,px>w/2?px-tip.offsetWidth-14:px+14))+'px';
   }
@@ -2309,7 +2282,7 @@ const overview=(()=>{
  }
  const observer=new ResizeObserver(drawPlot);
  function dayDetail(i){
-  const fields=keys.filter(k=>comparing?k===focusMetric:selected.has(k)).map(k=>button(`${metrics[k].daily}<b>${daily[k][i]} ${metrics[k].unit}</b>`+ui('right'),'statDay',k+'/'+i,'statServiceItem')).join('');
+  const fields=keys.filter(k=>selected.has(k)).map(k=>button(`${metrics[k].daily}<b>${daily[k][i]} ${metrics[k].unit}</b>`+ui('right'),'statDay',k+'/'+i,'statServiceItem')).join('');
   modal(dialogTitle(date(i)+' · 使用明细')+`<div class="statDay">${fields}</div>`);
  }
 
@@ -2342,7 +2315,7 @@ const overview=(()=>{
  function refresh(action,v){
   const board=el('dashboard');
   const pos=board.scrollTop;
-  if(action==='statMetric'||action==='statCompare'){
+  if(action==='statMetric'){
    observer.disconnect();
    board.querySelector('.statTrend').outerHTML=trendPanel();
    observer.observe(el('statPlot'));
@@ -2389,12 +2362,8 @@ const overview=(()=>{
    case 'statCustom':return selectDates();
    case 'statPeriod':preset=Number(v);end=last;start=end-preset+1;break;
    case 'statRank':ranking=v;break;
-   case 'statCompare':
-    if(!comparing&&!selected.has(focusMetric))focusMetric=selected.values().next().value;
-    comparing=!comparing;break;
    case 'statMetric':
-    if(comparing)focusMetric=v;
-    else if(!selected.has(v)){selected.add(v);focusMetric=v}
+    if(!selected.has(v))selected.add(v);
     else if(selected.size>1)selected.delete(v);
     else{hint('请至少保留一项趋势指标');return}
     break;
