@@ -1538,7 +1538,7 @@ function availableRecFaqs(except=-1){
  const used=new Set(S.homeRecs.filter((_,i)=>i!==except).map(rec=>recText(rec)));
  return validFaqs().filter(f=>!used.has(f.q.trim()))
 }
-// 草稿保留未补全或重复的条目，只有有效题目占用首页的三个位置。
+// 编辑时只让有效题目占用首页的三个位置。
 function homeRecRows(data=S){
  const seen=new Set();
  const rows=data.homeRecs.map(rec=>{
@@ -1586,11 +1586,18 @@ function normalizeShortcutLinks(raw){
  }
  return map;
 }
+function isCompleteHttps(value){
+ if(!/^https:\/\/[^/?#\\\s]+(?:[/?#][^\\\s]*)?$/i.test(value))return false;
+ try{
+  const url=new URL(value);
+  return url.protocol==='https:'&&!!url.hostname&&!/^\.+$/.test(url.hostname);
+ }catch{return false}
+}
 function shortcutIssue(def,cfg,detail){
  if(def.detail&&!String(detail??'').trim())return ['linkDetail','请填写'+def.detail.label];
  if(cfg.target==='h5'){
   if(!cfg.url)return ['linkUrl','请填写网页链接'];
-  if(!/^https:\/\/\S+$/i.test(cfg.url))return ['linkUrl','请填写以 https:// 开头的完整网页链接'];
+  if(!isCompleteHttps(cfg.url))return ['linkUrl','请填写以 https:// 开头的完整网页链接'];
  }else{
   if(!cfg.appId)return ['linkAppId','请填写目标小程序 AppID'];
   if(!/^wx[a-zA-Z0-9]{6,}$/.test(cfg.appId))return ['linkAppId','请填写正确的微信小程序 AppID（以 wx 开头）'];
@@ -1984,7 +1991,7 @@ function chrome(){
  const onDashboard=g==='dash'&&!detail;
  el('crumb').innerHTML=button('仪表盘','dash','','pageTab '+(onDashboard?'current':''))+(onDashboard?'':'<div class="pageTab current">'+title+sq('close','dash','关闭当前页')+'</div>')+'<div class="grow"></div>'+sq('apps','search','功能导航');
  el('workspace').classList.toggle('dashMode',g==='dash');
- el('pageHeading').innerHTML=g==='dash'?overview.heading():`<div class="headLeft"><h1>${areas[g]}</h1><button class="demoBadge" data-a="about" title="查看本地演示说明">本地演示</button><span id="saveState" role="status"></span></div>`+'<div class="commands">'+button('恢复默认','reset','','link soft')+sq('download','download','下载方案','exportIcon')+button('保存草稿','draft','','button')+button('发布配置','publish','','button primary')+'</div>';
+ el('pageHeading').innerHTML=g==='dash'?overview.heading():`<div class="headLeft"><h1>${areas[g]}</h1><button class="demoBadge" data-a="about" title="查看本地演示说明">本地演示</button><span id="saveState" role="status"></span></div>`+'<div class="commands">'+button('恢复默认','reset','','link soft')+sq('download','download','下载方案','exportIcon')+button('发布配置','publish','','button primary')+'</div>';
  if(g==='dash')hydrate(el('pageHeading'));
  el('dashboard').hidden=mod!=='dash';el('editor').hidden=mod==='dash';
  document.title=title+' - AI数智人药师';
@@ -2894,7 +2901,7 @@ function showScanPreview(){
  modal(dialogTitle('扫码预览')+'<div class="codeHospital">'+name()+'</div><div class="scanContext">'+safe(label)+' · 当前编辑版</div>'+
   '<div class="scanBox"><canvas id="previewPattern" width="350" height="350" aria-label="临时预览码示意图"></canvas><div id="expiredCode" role="status" hidden>预览码已失效</div></div>'+
   '<div class="scanTime"><span id="previewCountdown"></span>'+button(ui('refresh')+'重新生成','refreshCode','','link')+'</div>'+
-  '<p>仅限本机模拟，微信无法识别。<br>可体验未保存的修改，不会发布配置。</p>'+
+  '<p>预览码仅作示例，微信无法扫码。<br>请在当前页面查看编辑效果。</p>'+
   button(ui('mobile')+'模拟扫码','simulateScan','','button primary'),'codeDialog');
  refreshPreviewCode()
 }
@@ -3188,17 +3195,16 @@ const storeKey='pharmacist:local:hospital:'+location.pathname;
 const portable=({grade,campus,...data})=>withPresets(data);
 const stripped=data=>({...initial,...portable(data),activeQuestion:0});
 const same=(a,b)=>!!a&&!!b&&JSON.stringify(stripped(a))===JSON.stringify(stripped(b));
-const dirty=()=>!same(S,persisted?.draft||persisted?.published||saved.data||initial);
+const dirty=()=>!same(S,persisted?.published||saved.data||initial);
 function updateState(){
  const st=el('saveState');if(!st)return;
- let t=dirty()?'有未保存的修改':persisted?.draft?'草稿已保存':persisted?.published?'已模拟发布':saved.data?'方案副本':'尚未发布';
+ let t=dirty()?'有未发布修改':persisted?.published?'已模拟发布':saved.data?'方案副本':'尚未发布';
  if(!dirty()&&persisted?.time)t+=' · '+persisted.time;
  st.textContent=t;st.classList.toggle('dirty',dirty());
  const a=$('#pageHeading [data-a="reset"]');if(a)a.textContent=undoReset?'撤销恢复':'恢复默认'
 }
-function persist(publish){
+function persist(){
  const data=portable(S);
- if(publish){
  const pending=pendingShortcuts();
  if(!S.name.trim()){choose('A');el('f-name').focus();return hint('请填写医院名称')}
  const issue=greetingProblem();
@@ -3230,13 +3236,12 @@ function persist(publish){
   el(missingQuestion?'f-q':'f-answer').focus();
   return hint(missingQuestion?'请填写问题':'请填写回复内容');
  }
- }
  try{
  let previous=JSON.parse(localStorage.getItem(storeKey)||'null');
  if((previous?.revision||0)!==revision){return hint('其他窗口保存了新版本。请下载当前方案后刷新页面，避免覆盖。')}
- const next={draft:publish?null:data,published:publish?data:(persisted?.published||null),time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}),revision:Date.now()};
+ const next={published:data,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}),revision:Date.now()};
  localStorage.setItem(storeKey,JSON.stringify(next));persisted=next;revision=next.revision;undoReset=null;
- if(publish){editor(true);hint('已在本机模拟发布，线上小程序未改变')}else{updateState();hint('草稿已保存到当前浏览器')}
+ editor(true);hint('已在本机模拟发布，线上小程序未改变')
  }catch(err){hint('浏览器存储不可用或空间不足，未保存。请下载方案保留本次修改。')}
 }
 function saveCopy(){
@@ -3255,7 +3260,7 @@ function requestForm(k){
 }
 function resetDefault(){
  if(undoReset){S=undoReset;undoReset=null;choose('A');hint('已撤销恢复');return}
- modal(dialogTitle('恢复默认配置？')+'<p>本次编辑会恢复为示例值。医院身份、申请记录及已保存的本地版本将保留。可在保存前撤销。</p>'+options('','恢复默认','resetYes'))
+ modal(dialogTitle('恢复默认配置？')+'<p>本次编辑会恢复为示例值。医院身份、申请记录及已保存的本地版本将保留。可在发布前撤销。</p>'+options('','恢复默认','resetYes'))
 }
 function showRequests(){
  let list=Object.keys(S.requests);
@@ -3410,15 +3415,14 @@ document.addEventListener('click',e=>{
  case 'downloadSticker':downloadMaterial(true);break;
  case 'downloadCode':downloadMaterial(false);break;
  case 'previewLarge':zoom(!large);break;
- case 'draft':persist(false);break;
  case 'publish':modal(dialogTitle('模拟发布配置')+'<p>确认将「'+name()+'」当前方案保存为本地发布版本？</p><p>发布后，医院名称和 Logo 需申请变更。此操作仅更新本机版本，不会向真实小程序发布。</p>'+options('','确认模拟发布','publishYes'));break;
- case 'publishYes':persist(true);break;
+ case 'publishYes':persist();break;
  case 'download':modal(dialogTitle('下载当前方案')+'<p>保存一份可继续编辑的 HTML，包含当前文字、申请记录、所选图片和音色设置。分享前请核对资料和授权。</p>'+options('','下载 HTML','export'));break;
  case 'export':saveCopy();break;
  case 'reset':resetDefault();break;
  case 'resetYes':{undoReset=clone(S);let d=clone(initial);for(let k of ['name','logo','customLogo','requests'])d[k]=S[k];S=d;choose('A');hint('已恢复默认配置，可撤销');break}
  case 'request':requestForm(v);break;
- case 'submitRequest':S.requests[v]={note:el('requestText').value,time:new Date().toLocaleDateString('zh-CN')};editor(true);hint('已记录模拟申请。请保存草稿以保留记录。');break;
+ case 'submitRequest':S.requests[v]={note:el('requestText').value,time:new Date().toLocaleDateString('zh-CN')};editor(true);hint('已记录模拟申请。当前内容只在本页保留。');break;
  }
 });
 function togglePref(k,t){return '<label class="switchline">'+t+'<input type="checkbox" class="switch" data-pref="'+k+'" '+(document.body.classList.contains(k)?'checked':'')+'></label>'}
@@ -3637,8 +3641,8 @@ popDialog.addEventListener('keydown',e=>{
 const portalTemplate=el('portal').outerHTML;
 try{
  persisted=JSON.parse(localStorage.getItem(storeKey)||'null');
- if(persisted){revision=persisted.revision;if(persisted.draft)persisted.draft=portable(persisted.draft);if(persisted.published)persisted.published=portable(persisted.published);S=clone(persisted.draft||persisted.published)}
-}catch{hint('此处无法读取本地草稿，可下载 HTML 保存修改。')}
+ if(persisted?.published){revision=persisted.revision||0;persisted.published=portable(persisted.published);S=clone(persisted.published)}
+}catch{hint('无法读取本地发布版本，当前显示示例内容。')}
 if(saved.locked&&!persisted)persisted={published:clone(S)};
 mod='dash';
 function revealTab(){

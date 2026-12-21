@@ -727,6 +727,8 @@ dialog.linkDialog{max-width:min(540px,94vw)}
 #popBody .row.end{margin-top:25px}
 #pop::backdrop{backdrop-filter:none;background:#131a295e}
 #message{border-radius:4px}
+#archiveNotice:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b54708;font-size:13px;margin:8px 0}
+#archiveNotice button{flex:none}
 #results{margin-top:15px}
 .searchItem{display:flex;width:100%;padding:10px 12px;justify-content:space-between;border-bottom:1px solid #f2f3f5}
 .searchItem:hover{background:#f4f7ff}
@@ -1517,6 +1519,7 @@ const popDialog=document.getElementById('pop');
 popDialog.addEventListener('close',()=>{
  // 原生 close 事件可能在下一个弹窗打开后才触发。
  if(popDialog.open)return;
+ if(popDialog.contains(el('message')))document.body.append(el('message'));
  popDialog.classList.remove('cropDialog','linkDialog','codeDialog');
  activeCrop=null;
  activeLinkId=null;
@@ -1875,7 +1878,7 @@ function availableRecFaqs(except=-1){
  const used=new Set(S.homeRecs.filter((_,i)=>i!==except).map(rec=>recText(rec)));
  return validFaqs().filter(f=>!used.has(f.q.trim()))
 }
-// 草稿保留未补全或重复的条目，只有有效题目占用首页的三个位置。
+// 编辑时只让有效题目占用首页的三个位置。
 function homeRecRows(data=S){
  const seen=new Set(),faqOn=isShortcutActive('医院问答',data);
  const rows=data.homeRecs.map(rec=>{
@@ -1925,11 +1928,18 @@ function normalizeShortcutLinks(raw){
  }
  return map;
 }
+function isCompleteHttps(value){
+ if(!/^https:\/\/[^/?#\\\s]+(?:[/?#][^\\\s]*)?$/i.test(value))return false;
+ try{
+  const url=new URL(value);
+  return url.protocol==='https:'&&!!url.hostname&&!/^\.+$/.test(url.hostname);
+ }catch{return false}
+}
 function shortcutIssue(def,cfg,detail){
  if(def.detail&&!String(detail??'').trim())return ['linkDetail','请填写'+def.detail.label];
  if(cfg.target==='h5'){
   if(!cfg.url)return ['linkUrl','请填写网页链接'];
-  if(!/^https:\/\/\S+$/i.test(cfg.url))return ['linkUrl','请填写以 https:// 开头的完整网页链接'];
+  if(!isCompleteHttps(cfg.url))return ['linkUrl','请填写以 https:// 开头的完整网页链接'];
  }else{
   if(!cfg.appId)return ['linkAppId','请填写目标小程序 AppID'];
   if(!/^wx[a-zA-Z0-9]{6,}$/.test(cfg.appId))return ['linkAppId','请填写正确的微信小程序 AppID（以 wx 开头）'];
@@ -2018,7 +2028,7 @@ function openShortcutModal(id){
    </div>
    <div class="linkErr" id="linkErr" role="alert"></div>
   </div>`+
-  `<div class="linkFooter">${hasSaved?button('清空链接','clearShortcutLink','','link danger'):'<span></span>'}<div class="row end">${button('取消','close','','button')}${button('保存配置','saveShortcutLink','','button primary')}</div></div>`,'linkDialog'
+  `<div class="linkFooter">${hasSaved?button('清空链接','clearShortcutLink','','link danger'):'<span></span>'}<div class="row end">${button('取消','close','','button')}${button('确定','saveShortcutLink','','button primary')}</div></div>`,'linkDialog'
  );
  renderLinkFields();
  hydrate(el('popBody'));
@@ -2053,7 +2063,7 @@ function saveShortcutModal(){
  scene=mod==='D'?'home':def.scene;
  editor(true);
  scrollChip(id);
- hint('已保存「'+id+'」配置');
+ hint('已更新「'+id+'」，发布后生效');
 }
 function clearShortcutModal(){
  const id=activeLinkId;if(!id)return;
@@ -2119,11 +2129,11 @@ function withPresets({customHero,customVoice,localAudio,audio,aiKeyword,aiStyle,
  data.questions=Array.isArray(data.questions)?data.questions.map(f=>({q:String(f?.q||''),answer:String(f?.answer||''),faqType:'医院标准答复',recommend:!!f?.recommend,related:!!f?.related})):clone(initial.questions);
  data.activeQuestion=data.questions.length?Math.min(Math.max(0,Number(data.activeQuestion)||0),data.questions.length-1):0;
  data.homeRecs=normalizeHomeRecs(data.homeRecs,data.questions);
- if(typeof data.noticeOn!=='boolean')data.noticeOn=!!String(data.notice||'').trim();
+ if(typeof data.noticeOn!=='boolean')data.noticeOn=false;
  data.notice=String(data.notice??'');
  data.shortcutLinks=normalizeShortcutLinks(data.shortcutLinks);
  const configured=Array.isArray(data.shortcuts)?data.shortcuts.filter(id=>available.includes(id)):[];
- // 保留旧方案的排序，仅在末尾补齐缺少的内置入口。
+ // 仅展示本期支持的入口，按当前排序补齐内置项。
  data.shortcuts=[...new Set([...configured,...builtinShortcuts])];
  const sideOn=!!(data.upload||data.mall);
  data.upload=sideOn;data.mall=sideOn;
@@ -2268,7 +2278,8 @@ function createDefaultHospitals(){
    remark:'',
    createdAt:'11/18 09:20',
    statsSeed:27,
-   statsScale:1.25,
+   useDashboardSample:true,
+   statsScale:1,
    shortageBoost:1.0,
    published:true,
    time:'12/18 10:00',
@@ -2365,7 +2376,7 @@ function createDefaultHospitals(){
     nick:'小惠',
     avatar:'girl',
     voice:'Yaoyao',
-    hello:'您好，我是福医附二 AI 药师小惠，随时帮您查院内药品与用法。',
+    hello:'我是福医附二药师小惠，帮您查院内药品和用法。',
     bg:'campus',
     rxbg:'blue',
     localOnly:true,
@@ -2409,7 +2420,7 @@ function createDefaultHospitals(){
     nick:'嘉药',
     avatar:'heroMale0',
     voice:'Kangkang',
-    hello:'查药品、问用法、登记院内缺药需求，我都帮您快速处理。',
+    hello:'查药品、问用法、登记缺药需求，我来帮您。',
     upload:false,
     mall:false,
     localOnly:false,
@@ -2455,18 +2466,18 @@ function createDefaultHospitals(){
 }
 
 let hospitals=[];
-const storeRecords={}; // { [hospId]: { draft, published, time, revision } }
+const storeRecords={}; // 各院最后一次发布成功的配置与版本
 const workingData={};  // { [hospId]: data }
 const cropCachesByHosp={};
 let activeHospitalId='hosp_xuanwu';
 let S=withPresets(clone(initial));
-let persisted=null,revision=0,undoReset=null,undoSticker=null;
+let undoReset=null,undoSticker=null;
 let view='hospitals'; // 'hospitals' | 'editor' | 'stats' | 'placeholder'
 let activePlaceholderKey='';
 let mod='A',part='医院资料',scene='home',backScene='',noticeTimer,lastText='';
 let listFilter={name:'',status:''};
 let openTabs=[]; // [{ key, label, view, hospId, mod, placeholderKey }]
-let expanded='hospMgr',large=false,previousConfig='A',busy=false;
+let expanded='hospMgr',large=false,previousConfig='A';
 const faq=()=>S.questions[S.activeQuestion]||{q:'',answer:'',faqType:'医院标准答复',recommend:false,related:false};
 const fieldOwner=k=>['q','answer'].includes(k)?faq():S;
 let faqSheetOpen=false,faqCollapsed=false,editingRec=-1;
@@ -2491,7 +2502,12 @@ function logoBadgeFor(data,color='#315bff'){
 const brand=()=>S.logo?art(S.logo,'brand'):'<span class="mono" style="background:'+safe(currentHospital()?.color||'#315bff')+'">'+safe(S.name.trim().slice(0,1)||'院')+'</span>';
 const name=()=>safe(S.name.trim()||'示例医院');
 const nick=()=>safe(S.nick.trim()||'小安');
-function hint(t){el('message').textContent=t;el('message').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el('message').hidden=true,2800)}
+function hint(t){
+ const box=el('message');
+ (popDialog.open?popDialog:document.body).append(box);
+ box.textContent=t;box.hidden=false;
+ clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,3200);
+}
 
 const ft=(t,id='',k='')=>'<div class="fieldtop"><label '+(k?'for="f-'+k+'"':'')+'>'+t+'</label></div>';
 function field(title,k,max,id='',multi=false){
@@ -2614,8 +2630,6 @@ function activateHospital(id){
  activeHospitalId=target.id;
  S=workingData[target.id]||withPresets(clone(target.data));
  workingData[target.id]=S;
- persisted=storeRecords[target.id]||null;
- revision=persisted?.revision||0;
  undoReset=null;undoSticker=null;
  chatTurns.length=0;
  previewWeek=0;
@@ -2676,7 +2690,7 @@ function openTabEntry(t){
 function baselineFor(hospId){
  const rec=storeRecords[hospId];
  const h=hospitals.find(item=>item.id===hospId);
- return rec?.draft||rec?.published||h?.initialSnapshot||initial;
+ return rec?.published||h?.initialSnapshot||initial;
 }
 function isHospitalDirty(hospId){
  const cur=workingData[hospId]||hospitals.find(item=>item.id===hospId)?.data;
@@ -2686,7 +2700,6 @@ function isHospitalDirty(hospId){
 function hospitalPublishState(hospId){
  const rec=storeRecords[hospId];
  if(isHospitalDirty(hospId))return 'dirty';
- if(rec?.draft)return 'draft';
  if(rec?.published)return 'published';
  return 'unpublished';
 }
@@ -2791,7 +2804,6 @@ function chrome(){
    '</div>'+
    '<div class="commands">'+
     button('恢复默认',isMat?'resetSticker':'reset','','link soft')+
-    button('保存草稿','draft','','button')+
     button('发布配置','publish','','button primary')+
    '</div>';
   document.title=S.name.trim()+' · '+badgeText+' - AI数智人药师运营后台';
@@ -2809,18 +2821,16 @@ function chrome(){
 }
 
 // 渲染医院列表页
+function matchesHospital(h,q){
+ const data=workingData[h.id]||h.data;
+ return !q||[data.name,h.code,h.entryCode].some(value=>(value||'').toLowerCase().includes(q));
+}
 function renderHospitalList(){
  const q=listFilter.name.trim().toLowerCase();
  const st=listFilter.status;
  const filtered=hospitals.filter(h=>{
-  const d=workingData[h.id]||h.data;
-  if(q&&!(d.name||'').toLowerCase().includes(q)&&!(h.code||'').toLowerCase().includes(q))return false;
-  if(st){
-   const curSt=hospitalPublishState(h.id);
-   if(st==='published'&&curSt!=='published')return false;
-   if(st==='draft'&&curSt!=='draft'&&curSt!=='dirty')return false;
-   if(st==='unpublished'&&curSt!=='unpublished')return false;
-  }
+  if(!matchesHospital(h,q))return false;
+  if(st&&st!==hospitalPublishState(h.id))return false;
   return true;
  });
 
@@ -2838,9 +2848,9 @@ function renderHospitalList(){
   if(disp.weekly)tags.push('<span class="opsTag purple">按周轮换</span>');
   if(d.localOnly)tags.push('<span class="opsTag blue">仅院内药</span>');
   if(d.noticeOn&&(d.notice||'').trim())tags.push('<span class="opsTag blue">选药提示</span>');
-  if(pubState==='dirty')tags.push('<span class="opsTag amber">未保存修改</span>');
-  else if(pubState==='draft')tags.push('<span class="opsTag amber">有草稿</span>');
-  else if(pubState==='unpublished')tags.push('<span class="opsTag">待发布</span>');
+  if(pubState==='dirty')tags.push('<span class="opsTag amber">有未发布修改</span>');
+  if(h.archiveError)tags.push('<span class="opsTag red">档案未保存</span>');
+  if(pubState==='unpublished')tags.push('<span class="opsTag">待发布</span>');
 
   const userTotal=overview.userTotalFor(h);
   const landingCount=(h.landingWays||[]).length;
@@ -2857,7 +2867,7 @@ function renderHospitalList(){
      '<div class="hospTags">'+tags.join('')+'</div>'+
     '</div>'+
    '</div></td>'+
-   '<td><span class="codeCell"><span>'+safe(h.code)+'</span>'+button(icon('copy'),'copyCode',h.code,'codeCopyBtn','title="复制进院编号" aria-label="复制编号 '+safe(h.code)+'"')+'</span></td>'+
+   '<td><span class="codeCell"><span>'+safe(h.code)+'</span>'+button(icon('copy'),'copyCode',h.code,'codeCopyBtn','title="复制医院编号" aria-label="复制医院编号 '+safe(h.code)+'"')+'</span></td>'+
    '<td><div class="avatarCell">'+(disp.weekly?'<span class="opsTag purple">轮换</span>':'<span class="opsTag red">新</span>')+'<span>'+avatarText+'</span></div></td>'+
    '<td><button type="button" class="adminCountBadge" data-a="openDetail" data-v="'+safe(h.id)+'/accounts" title="打开详情 → 账号管理">'+ui('user')+'<span>'+(h.admins?.length||0)+'</span></button></td>'+
    '<td>'+button(userTotal.toLocaleString('zh-CN'),'openDetail',h.id+'/stats','userCountBtn','title="打开详情 → 数据统计"')+'</td>'+
@@ -2873,9 +2883,9 @@ function renderHospitalList(){
 
  el('hospitalList').innerHTML=
   '<section class="opsCard opsFilterBar" aria-label="医院筛选">'+
-   '<div class="opsFilterField"><label for="hospSearchInput">医院名称</label><input class="entry" id="hospSearchInput" type="search" placeholder="请输入医院名称或编号" value="'+safe(listFilter.name)+'"></div>'+
+   '<div class="opsFilterField"><label for="hospSearchInput">医院搜索</label><input class="entry" id="hospSearchInput" type="search" placeholder="医院名称、医院编号或进院编号" value="'+safe(listFilter.name)+'"></div>'+
    '<div class="opsFilterField"><label for="hospStatusSelect">配置状态</label><select id="hospStatusSelect">'+
-    opts([['','全部状态'],['published','已发布'],['draft','有草稿 / 未保存'],['unpublished','尚未发布']],listFilter.status)+
+    opts([['','全部状态'],['published','已发布'],['dirty','有未发布修改'],['unpublished','尚未发布']],listFilter.status)+
    '</select></div>'+
    '<div class="opsFilterBtns">'+
     button(ui('search')+'搜索','applyHospFilter','','button primary')+
@@ -2897,13 +2907,13 @@ function renderHospitalList(){
    '</div>'+
    '<div class="opsTableWrap"><table class="opsTable" aria-label="医院管理列表">'+
     '<thead><tr>'+
-     '<th>医院信息</th><th>code</th><th>当前数字人</th><th>管理人员</th><th>用户数</th><th>落地状态</th><th>创建时间</th><th class="opsActCol">操作</th>'+
+     '<th>医院信息</th><th>医院编号</th><th>当前数字人</th><th>管理人员</th><th>用户数</th><th>落地状态</th><th>创建时间</th><th class="opsActCol">操作</th>'+
     '</tr></thead>'+
     '<tbody>'+rowsHtml+'</tbody>'+
    '</table></div>'+
    '<div class="opsTableFoot">'+
-    '<span>说明：原「基础信息」「医院配置」「首页 Banner（提示语）」已整合至「配置」（7 个页签：联系电话独立成页，运营档案在「医院资料」，药品展示范围在「功能入口」，首页轮播图已下线）；原「台卡」升级为「推广物料」；「详情」与线上一致，保留 5 个页签。</span>'+
-    '<span>本地离线原型 · 数据互不影响</span>'+
+    '<span>配置与推广物料共用同一份编辑内容，未发布的修改会在刷新后丢失。</span>'+
+    '<span>本地离线原型 · 示例数据</span>'+
    '</div>'+
   '</section>';
 }
@@ -2980,15 +2990,19 @@ const overview=(()=>{
  };
 
  const cache=new Map();
+ // 基准医院与医院首页使用相同的离线样例。其他示例医院单独生成，新增医院无历史数据。
  function buildDatasetFor(hosp){
+  const useBase=hosp?.useDashboardSample;
   const scale=hosp?.statsScale||0.5;
   const sBoost=hosp?.shortageBoost||1;
-  let seed=(hosp?.statsSeed||41)*997+13;
+  let seed=useBase?hosp.statsSeed:(hosp?.statsSeed||41)*997+13;
   function rand(){seed=seed*16807%2147483647;return seed/2147483647}
   function pick(weights){const r=rand();return weights.findIndex(limit=>r<limit)}
   const daily={users:[],visits:[],questions:[],shortages:[]};
   for(let i=0;i<=last;i++){
    for(const k of keys){
+    if(hosp?.isCustom){daily[k].push(0);continue}
+    if(useBase){daily[k].push(baseDaily[k][i]);continue}
     const factor=k==='shortages'?scale*sBoost:scale;
     const jitter=0.78+rand()*0.44;
     daily[k].push(Math.max(0,Math.round(baseDaily[k][i]*factor*jitter)));
@@ -2997,7 +3011,7 @@ const overview=(()=>{
   const records=Object.fromEntries(Object.keys(dataPages).map(k=>[k,[]]));
   const medicines=['盐酸二甲双胍缓释片','阿托伐他汀钙片','苯磺酸氨氯地平片','雷米普利片','头孢丙烯片','布洛芬缓释胶囊','阿莫西林胶囊','阿司匹林肠溶片'];
   const common=defaultHomePrompts.map(p=>({q:p.q,drug:recMedicineById.get(p.medicineId).name}));
-  const hFaqs=hosp?.data?.questions?.filter(f=>f.q?.trim())||initial.questions;
+  const hFaqs=hosp?.initialSnapshot?.questions?.filter(f=>f.q?.trim())||initial.questions;
   const prompts=[
    common[2],common[1],{q:(hFaqs[1]||hFaqs[0]||initial.questions[1]).q},common[0],{q:(hFaqs[0]||initial.questions[0]).q},
    {q:'阿托伐他汀钙片什么时候服用？',drug:medicines[1]},
@@ -3026,17 +3040,18 @@ const overview=(()=>{
   }
   const needs=[1,0,3,1,5,4,0,1,2,7,3,5,1,6,2,0,1,4,7,1];
   records.shortages.forEach((r,n)=>{
-   const index=needs[(n*7+Math.floor(n/20)+(hosp?.statsSeed||0))%needs.length];
+   const index=needs[(n*7+Math.floor(n/20)+(useBase?0:hosp?.statsSeed||0))%needs.length];
    r.drug=medicines[index];
    r.quantity=1+(n*5+r.i)%3;
    r.maker='示例药企 '+String.fromCharCode(65+index);
   });
-  if(scale>=0.3){
+  if(!hosp?.isCustom&&scale>=0.3){
    records.reminders.push({i:last-4,drug:medicines[0],status:'进行中'},{i:last-18,drug:medicines[1],status:'已结束'});
    records.interactions.push({i:last-9,drug:medicines[2],second:medicines[3]});
-   records.consults.push({i:last-5,drug:medicines[3]},{i:last-14,drug:medicines[0]});
+   const recent=useBase?last-90:last;
+   records.consults.push({i:recent-5,drug:medicines[3]},{i:recent-14,drug:medicines[0]});
    records.feedback.push({i:last-3,rating:'4 星',text:'希望增加药品搜索提示'},{i:last-16,rating:'3 星',text:'建议放大说明书文字'},{i:last-21,rating:'5 星',text:'药房咨询入口很方便'});
-  }else{
+  }else if(!hosp?.isCustom){
    records.feedback.push({i:last-2,rating:'5 星',text:'测试阶段体验顺畅'});
   }
   for(const list of Object.values(records)){
@@ -3372,7 +3387,7 @@ const overview=(()=>{
      content:'请问该药饭前还是饭后服用，漏服一次怎么处理？',
      time:date(r.i)+' 10:'+String(12+idx*7).padStart(2,'0')
     })),
-    shortages:ds.records.shortages.slice(0,12).map((r,idx)=>({
+    shortages:ds.records.shortages.map((r,idx)=>({
      openid:'oX9k'+(h.code||'00').slice(0,3)+'s'+String(200+idx),
      user:'微信用户 '+String(idx+11).padStart(2,'0'),
      realName:['陈*华','刘*静','周*强','孙*梅','吴*军'][idx%5],
@@ -3489,12 +3504,10 @@ function zoom(on){
 }
 function searchResults(t=''){
  const q=t.trim().toLowerCase();
- const hospMatches=hospitals.filter(h=>{
+ const hospMatches=hospitals.filter(h=>matchesHospital(h,q)).map(h=>{
   const d=workingData[h.id]||h.data;
-  return !q||(d.name||'').toLowerCase().includes(q)||(h.code||'').toLowerCase().includes(q);
- }).map(h=>{
-  const d=workingData[h.id]||h.data;
-  return button('<span><b>'+safe(d.name)+'</b> <small style="color:var(--sub)">'+safe(h.code)+' · 进入配置</small></span>'+ui('right'),'openConfig',h.id,'searchItem');
+  const ids='医院编号 '+safe(h.code)+(h.entryCode?' · 进院编号 '+safe(h.entryCode):'');
+  return button('<span><b>'+safe(d.name)+'</b> <small style="color:var(--sub)">'+ids+'</small></span>'+ui('right'),'openConfig',h.id,'searchItem');
  });
  const tabMatches=Object.entries(mainTabs).filter(([,n])=>!q||n.toLowerCase().includes(q)).map(([id,n])=>
   button('<span>配置页签 · '+safe(n)+'</span>'+ui('right'),'jumpCurrentTab',id,'searchItem')
@@ -4087,7 +4100,7 @@ function showScanPreview(){
  modal(dialogTitle('扫码预览')+'<div class="codeHospital">'+name()+'</div><div class="scanContext">'+safe(label)+' · 当前编辑版</div>'+
   '<div class="scanBox"><canvas id="previewPattern" width="350" height="350" aria-label="预览码示意图"></canvas></div>'+
   button(ui('refresh')+'重新生成','refreshCode','','link refreshPreview')+
-  '<p>微信扫一扫可体验当前未保存的修改，不会影响正式发布配置。</p>'+
+  '<p>预览码仅作示例，微信无法扫码。请在当前页面查看编辑效果。</p>'+
   '<div id="previewCodeStatus" role="status" hidden>浏览器未能保存新码，刷新页面后将恢复原码。</div>','codeDialog');
  drawPreviewCode()
 }
@@ -4360,10 +4373,11 @@ function paint({followChat=false}={}){
 
 // 医院资料底部的运营档案分组（承接线上「基础信息」剩余 5 项字段，仅运营后台可见）
 function opsArchiveFields(){
- const h=currentHospital();
+ const hospital=currentHospital(),h={...hospital,...hospital.edits};
  const regions=REGION_OPTIONS.includes(h.region)?REGION_OPTIONS:(h.region?[h.region,...REGION_OPTIONS]:REGION_OPTIONS);
  return '<div class="group">'+
   '<h2>运营档案</h2>'+
+  '<div id="archiveNotice" role="alert" '+(h.archiveError?'':'hidden')+'><span>'+safe(h.archiveError||'')+'</span>'+button('重试','retryArchive','','link')+'</div>'+
   '<div class="two">'+
    '<div class="field"><div class="fieldtop"><label for="opsEntryCode">进院编号</label></div><input class="entry" id="opsEntryCode" data-ops-meta="entryCode" maxlength="32" placeholder="请输入进院编号" value="'+safe(h.entryCode||'')+'"></div>'+
    '<div class="field"><div class="fieldtop"><label for="opsRegion">所在地区</label></div><select id="opsRegion" data-ops-meta="region">'+opts([['','请选择所在地区'],...regions.map(r=>[r,r])],h.region||'')+'</select></div>'+
@@ -4413,89 +4427,172 @@ const dirty=()=>isHospitalDirty(activeHospitalId);
 
 function updateState(){
  const st=el('saveState');if(!st)return;
- const isDirty=dirty();
- let t=isDirty?'有未保存的修改':persisted?.draft?'草稿已保存':persisted?.published?'已发布':'尚未发布';
- if(!isDirty&&persisted?.time)t+=' · '+persisted.time;
- st.textContent=t;st.classList.toggle('dirty',isDirty);
+ const h=currentHospital(),rec=storeRecords[h.id],changed=dirty();
+ const failed=h.publishError||h.archiveError;
+ let text=changed?'有未发布修改':rec?.published?'已发布':'尚未发布';
+ if(!changed&&rec?.time)text+=' · '+rec.time;
+ st.textContent=h.publishing?'发布中…':h.publishError?'发布失败':h.archiveError?'档案未保存':text;
+ st.title=failed||(changed?'刷新或关闭页面会丢失未发布的修改':'本地演示');
+ st.classList.toggle('dirty',!!failed||changed);
+ const publish=$('#pageHeading [data-a=publish]');
+ if(publish)publish.disabled=!!h.publishing;
  const a=$('#pageHeading [data-a=reset],#pageHeading [data-a=resetSticker]');
  if(a)a.textContent=(mod==='I'?undoSticker:undoReset)?'撤销恢复':'恢复默认';
 }
 
-function saveStoreToLocal(){
- try{
-  const payload={
-   hospitals:hospitals.map(h=>({
-    id:h.id,code:h.code,entryCode:h.entryCode||'',color:h.color,region:h.region||'',
-    channels:h.channels||['公众号','H5小程序'],isTest:!!h.isTest,
-    detailTags:h.detailTags||'',tags:h.tags||'',
-    landingWays:h.landingWays,admins:h.admins,remark:h.remark||'',createdAt:h.createdAt,
-    statsSeed:h.statsSeed,statsScale:h.statsScale,shortageBoost:h.shortageBoost,
-    initialData:h.isCustom?portable(h.initialSnapshot||h.data):undefined
-   })),
-   records:storeRecords
-  };
-  localStorage.setItem(storeKey,JSON.stringify(payload));
-  return true;
- }catch{
-  return false;
+class LocalConflict extends Error{}
+function storageMessage(error){
+ if(error instanceof LocalConflict)return error.message;
+ if(error.name==='QuotaExceededError')return '浏览器空间不足，请减小图片或释放空间后重试。';
+ return '浏览器存储不可用，请检查本地存储后重试。';
+}
+function readStore(){
+ const value=localStorage.getItem(storeKey);
+ if(value===null)return {hospitals:[],records:{}};
+ const data=JSON.parse(value);
+ if(!Array.isArray(data?.hospitals)||!data.records||typeof data.records!=='object'||Array.isArray(data.records)){
+  throw new LocalConflict('本机数据格式异常，未覆盖原有记录。');
  }
+ return data;
+}
+function withStoreLock(write){
+ if(!navigator.locks)throw new LocalConflict('当前页面不支持多窗口写入保护，请使用 Chrome 或 Edge 本地打开原型。');
+ return navigator.locks.request(storeKey,write);
+}
+function hospitalArchive(h){
+ return {
+  id:h.id,code:h.code,entryCode:h.entryCode||'',color:h.color,region:h.region||'',
+  channels:h.channels||['公众号','H5小程序'],isTest:!!h.isTest,
+  detailTags:h.detailTags||'',tags:h.tags||'',
+  landingWays:h.landingWays,admins:h.admins,remark:h.remark||'',createdAt:h.createdAt,
+  statsSeed:h.statsSeed,statsScale:h.statsScale,shortageBoost:h.shortageBoost,
+  initialData:h.isCustom?portable(h.initialSnapshot):undefined
+ };
+}
+// 同一文件的所有窗口共用存储。加锁后重读，只合并本院本次修改的字段或发布版本。
+function saveStoreToLocal(h,{fields,record,create=false}){
+ return withStoreLock(()=>{
+  const store=readStore(),id=h.id;
+  let row=store.hospitals.find(item=>item.id===id);
+  if(create&&row)throw new LocalConflict('医院编号冲突，请重试。');
+  if(!row){
+   if(h.inStore)throw new LocalConflict('本机记录已被重置，请刷新后核对。');
+   row=hospitalArchive(h);
+   store.hospitals.push(row);
+  }
+  if(record){
+   if((store.records[id]?.revision||0)!==(storeRecords[id]?.revision||0)){
+    throw new LocalConflict('其他窗口已发布该院新版本。请先保留本页修改，再刷新核对。');
+   }
+   store.records[id]=record;
+  }
+  if(fields){
+   for(const [key,value] of Object.entries(fields)){
+    if(JSON.stringify(row[key])!==JSON.stringify(h[key])&&JSON.stringify(row[key])!==JSON.stringify(value)){
+     throw new LocalConflict('其他窗口已修改同一项，请先保留本页修改，再刷新核对。');
+    }
+   }
+   Object.assign(row,fields);
+  }
+  localStorage.setItem(storeKey,JSON.stringify(store));
+  h.inStore=true;
+  if(fields)Object.assign(h,fields);
+  if(record){
+   storeRecords[id]=record;
+   h.published=true;
+   h.time=record.time;
+  }
+ });
 }
 
-function persist(publish){
+function showArchiveState(h){
+ if(h!==currentHospital())return;
+ const notice=el('archiveNotice');
+ if(notice){
+  notice.hidden=!h.archiveError;
+  notice.querySelector('span').textContent=h.archiveError||'';
+ }
+ updateState();
+}
+async function saveArchive(h,key,value){
+ if(key)(h.edits??={})[key]=value;
+ if(h.savingArchive)return;
+ h.savingArchive=true;
+ try{
+  while(h.edits&&Object.keys(h.edits).length){
+   const fields={...h.edits};
+   await saveStoreToLocal(h,{fields});
+   for(const k of Object.keys(fields))if(fields[k]===h.edits[k])delete h.edits[k];
+  }
+  h.archiveError='';
+ }catch(error){
+  h.archiveError='档案未保存。'+storageMessage(error);
+  hint(h.archiveError);
+ }finally{
+  h.savingArchive=false;
+  showArchiveState(h);
+  if(view==='hospitals')renderHospitalList();
+ }
+}
+window.addEventListener('beforeunload',e=>{
+ if(!hospitals.some(h=>h.publishing||h.savingArchive||h.archiveError||isHospitalDirty(h.id)))return;
+ e.preventDefault();e.returnValue=true;
+});
+
+async function persist(){
+ const h=currentHospital();
+ if(h.publishing)return;
  syncHospitalMetaFromS();
- const data=portable(S);
- if(publish){
-  const pending=pendingShortcuts();
-  if(!S.name.trim()){choose('A');el('f-name').focus();return hint('请填写医院名称')}
-  const issue=greetingProblem();
-  if(issue){choose('B');el('f-'+issue[0]).focus();return hint(issue[1])}
-  if(S.rotation?.enabled&&S.rotation.slots.length<2){choose('B');return hint('按周轮换至少需要选择 2 个药师形象')}
-  if(pending.length){
-   if(pending.length===1&&pending[0]==='医院问答'){
-    choose('G');return hint('请至少补全 1 条医院问答，或在「功能入口」移除该入口')
-   }
-   choose('D');return hint('请先完成「'+pending.join('、')+'」的配置，或将其移回可选入口')
+ const pending=pendingShortcuts();
+ if(!S.name.trim()){choose('A');el('f-name').focus();return hint('请填写医院名称')}
+ const issue=greetingProblem();
+ if(issue){choose('B');el('f-'+issue[0]).focus();return hint(issue[1])}
+ if(S.rotation?.enabled&&S.rotation.slots.length<2){choose('B');return hint('按周轮换至少需要选择 2 个药师形象')}
+ if(pending.length){
+  if(pending.length===1&&pending[0]==='医院问答'){
+   choose('G');return hint('请至少补全 1 条医院问答，或在「功能入口」移除该入口')
   }
-  const recs=homeRecRows(),recIndex=recs.findIndex(item=>item.problem);
-  if(recIndex>=0){
-   choose('R');editRecommendation(recIndex);
-   return hint(recs[recIndex].problem)
+  choose('D');return hint('请先完成「'+pending.join('、')+'」的配置，或将其移回可选入口')
+ }
+ const recs=homeRecRows(),recIndex=recs.findIndex(item=>item.problem);
+ if(recIndex>=0){
+  choose('R');editRecommendation(recIndex);
+  return hint(recs[recIndex].problem)
+ }
+ if(S.mainPhone){
+  const missing=!S.tel.trim()?'tel':S.second&&!S.tel2.trim()?'tel2':'';
+  if(missing){
+   choose('F');
+   el('f-'+missing).focus();
+   return hint(missing==='tel'?'请填写联系电话或关闭电话展示':'请补全第二个电话或关闭第二个号码')
   }
-  if(S.mainPhone){
-   const missing=!S.tel.trim()?'tel':S.second&&!S.tel2.trim()?'tel2':'';
-   if(missing){
-    choose('F');
-    el('f-'+missing).focus();
-    return hint(missing==='tel'?'请填写联系电话或关闭电话展示':'请补全第二个电话或关闭第二个号码')
-   }
-  }
-  if(isShortcutActive('医院问答')){
-   let i=S.questions.findIndex(f=>!isCompleteFaq(f));
-   if(i>=0){
-    S.activeQuestion=i;choose('G');
-    const missingQuestion=!faq().q.trim();
-    el(missingQuestion?'f-q':'f-answer').focus();
-    return hint(missingQuestion?'请填写问题':'请填写回复内容');
-   }
+ }
+ if(isShortcutActive('医院问答')){
+  let i=S.questions.findIndex(f=>!isCompleteFaq(f));
+  if(i>=0){
+   S.activeQuestion=i;choose('G');
+   const missingQuestion=!faq().q.trim();
+   el(missingQuestion?'f-q':'f-answer').focus();
+   return hint(missingQuestion?'请填写问题':'请填写回复内容');
   }
  }
  const time=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
- const next={
-  draft:publish?null:clone(data),
-  published:publish?clone(data):(persisted?.published||null),
-  time,
-  revision:Date.now()
- };
- storeRecords[activeHospitalId]=next;
- persisted=next;revision=next.revision;undoReset=null;undoSticker=null;
- const h=currentHospital();
- if(h){h.published=!!next.published;h.time=time}
- refreshTabLabelsForHospital(activeHospitalId);
- if(saveStoreToLocal()){
-  if(publish){chrome();editor(true);hint('已发布「'+S.name.trim()+'」配置')}
-  else{chrome();updateState();hint('「'+S.name.trim()+'」草稿已保存到当前浏览器')}
- }else{
-  hint('浏览器存储不可用或空间不足，未落盘。请点击下载方案保留本次修改。');
+ const record={published:clone(portable(S)),time,revision:Math.max(Date.now(),(storeRecords[h.id]?.revision||0)+1)};
+ h.publishing=true;
+ updateState();
+ try{
+  await saveStoreToLocal(h,{record});
+  h.publishError='';
+  if(h===currentHospital()&&!dirty()){undoReset=null;undoSticker=null}
+  refreshTabLabelsForHospital(h.id);
+  hint('已在本机模拟发布「'+record.published.name.trim()+'」');
+ }catch(error){
+  h.publishError=storageMessage(error);
+  hint('发布失败。'+h.publishError);
+ }finally{
+  h.publishing=false;
+  if(view==='hospitals')renderHospitalList();
+  else if(h===currentHospital())updateState();
  }
 }
 
@@ -4538,7 +4635,7 @@ function saveCopy(){
 
 function resetDefault(){
  if(undoReset){S=undoReset;syncHospitalMetaFromS();undoReset=null;choose('A');hint('已撤销恢复');return}
- modal(dialogTitle('恢复默认配置？')+'<p>「'+name()+'」本次编辑将恢复为默认示例值（保留医院名称与 Logo），保存前可撤销。</p>'+options('','恢复默认','resetYes'));
+ modal(dialogTitle('恢复默认配置？')+'<p>「'+name()+'」本次编辑将恢复为默认示例值（保留医院名称与 Logo），发布前可撤销。</p>'+options('','恢复默认','resetYes'));
 }
 
 function openAddHospitalModal(){
@@ -4557,7 +4654,7 @@ function openAddHospitalModal(){
 }
 
 // 医院详情全屏弹窗（1:1 还原线上后台全屏弹窗 + Arco 卡片页签，保留未迁出的 5 个 Tab）
-let detailModalState={hospId:'',tab:'stats',addingAdmin:false,draftLanding:null};
+let detailModalState={hospId:'',tab:'stats',addingAdmin:false,selectedLanding:null};
 const DETAIL_TABS=[['stats','数据统计'],['accounts','账号管理'],['consults','药师咨询'],['shortages','购药需求'],['landing','落地情况']];
 const LANDING_META=[
  ['一处方一码','打印在处方或用药指导单，实现精准对接'],
@@ -4582,7 +4679,7 @@ function openHospitalDetailModal(hospId,tabKey='stats'){
   hospId:h.id,
   tab:DETAIL_TABS.some(([k])=>k===tabKey)?tabKey:'stats',
   addingAdmin:false,
-  draftLanding:[...(h.landingWays||[])]
+  selectedLanding:[...(h.landingWays||[])]
  };
  renderDetailModal();
 }
@@ -4606,9 +4703,9 @@ function renderDetailModal(){
    questions:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>'
   };
   body='<div class="detailStatsRow">'+
-   '<div class="detailStatItem"><div class="detailStatIcon i1">'+statIcons.users+'</div><div class="detailStatMeta"><div class="dsLabel">总用户数</div><div class="dsVal">'+sum.totals.users.total.toLocaleString('zh-CN')+'<small>个</small></div><div class="dsSub">昨日新增 '+sum.totals.users.yesterday+'</div></div></div>'+
-   '<div class="detailStatItem"><div class="detailStatIcon i2">'+statIcons.visits+'</div><div class="detailStatMeta"><div class="dsLabel">累计访问人次</div><div class="dsVal">'+sum.totals.visits.total.toLocaleString('zh-CN')+'<small>个</small></div><div class="dsSub">昨日访问人次 '+sum.totals.visits.yesterday+'</div></div></div>'+
-   '<div class="detailStatItem"><div class="detailStatIcon i3">'+statIcons.questions+'</div><div class="detailStatMeta"><div class="dsLabel">累计提问次数</div><div class="dsVal">'+sum.totals.questions.total.toLocaleString('zh-CN')+'<small>个</small></div><div class="dsSub">昨日提问次数 '+sum.totals.questions.yesterday+'</div></div></div>'+
+   '<div class="detailStatItem"><div class="detailStatIcon i1">'+statIcons.users+'</div><div class="detailStatMeta"><div class="dsLabel">总用户数</div><div class="dsVal">'+sum.totals.users.total.toLocaleString('zh-CN')+'<small>人</small></div><div class="dsSub">昨日新增 '+sum.totals.users.yesterday+'</div></div></div>'+
+   '<div class="detailStatItem"><div class="detailStatIcon i2">'+statIcons.visits+'</div><div class="detailStatMeta"><div class="dsLabel">累计访问人次</div><div class="dsVal">'+sum.totals.visits.total.toLocaleString('zh-CN')+'<small>人次</small></div><div class="dsSub">昨日访问人次 '+sum.totals.visits.yesterday+'</div></div></div>'+
+   '<div class="detailStatItem"><div class="detailStatIcon i3">'+statIcons.questions+'</div><div class="detailStatMeta"><div class="dsLabel">累计提问次数</div><div class="dsVal">'+sum.totals.questions.total.toLocaleString('zh-CN')+'<small>次</small></div><div class="dsSub">昨日提问次数 '+sum.totals.questions.yesterday+'</div></div></div>'+
   '</div>';
  }else if(tab==='accounts'){
   const admins=h.admins||[];
@@ -4626,21 +4723,19 @@ function renderDetailModal(){
    addForm+
    '<div class="detailTableWrap"><table class="detailTable"><thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>手机</th><th>状态</th><th>创建时间</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
  }else if(tab==='consults'){
-  const onlineOn=(d.shortcuts||[]).includes('在线药师');
-  const list=onlineOn?sum.consults:[];
+  const list=sum.consults;
   const rows=list.length?list.map(r=>'<tr><td>'+safe(r.openid)+'</td><td>'+safe(r.user)+'</td><td>'+safe(r.realName)+'</td><td>'+safe(r.phone)+'</td><td>'+safe(r.drug)+'</td><td>'+safe(r.content)+'</td><td>'+safe(r.time)+'</td></tr>').join('')
    :'<tr><td colspan="7" class="detailEmptyCell"><div class="detailEmptyBox">'+EMPTY_BOX_SVG+'<span>暂无数据</span></div></td></tr>';
-  body='<div class="detailTabBar"><p class="detailPlainTip">目前仅 天津市泰达医院 配置了药师咨询功能</p>'+DETAIL_TOOL_BAR+'</div>'+
+  body='<div class="detailTabBar"><p class="detailPlainTip">本院历史咨询记录（'+list.length+' 条）</p>'+DETAIL_TOOL_BAR+'</div>'+
    '<div class="detailTableWrap"><table class="detailTable"><thead><tr><th>OPENID</th><th>用户</th><th>真实姓名</th><th>联系方式</th><th>咨询商品</th><th>咨询内容</th><th>咨询时间</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
  }else if(tab==='shortages'){
-  const shortageOn=(d.shortcuts||[]).includes('缺药登记')||h.id==='hosp_jiayu';
-  const list=shortageOn?sum.shortages:[];
+  const list=sum.shortages;
   const rows=list.length?list.map(r=>'<tr><td>'+safe(r.openid)+'</td><td>'+safe(r.user)+'</td><td>'+safe(r.realName)+'</td><td>'+safe(r.phone)+'</td><td>'+safe(r.time)+'</td></tr>').join('')
    :'<tr><td colspan="5" class="detailEmptyCell"><div class="detailEmptyBox">'+EMPTY_BOX_SVG+'<span>暂无数据</span></div></td></tr>';
-  body='<div class="detailTabBar"><p class="detailPlainTip">目前仅 嘉鱼县人民医院 配置了购药需求功能</p></div>'+
+  body='<div class="detailTabBar"><p class="detailPlainTip">本院历史购药需求（'+list.length+' 条）</p></div>'+
    '<div class="detailTableWrap"><table class="detailTable"><thead><tr><th>OPENID</th><th>用户</th><th>真实姓名</th><th>联系方式</th><th>提交时间</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
  }else if(tab==='landing'){
-  const set=new Set(detailModalState.draftLanding||[]);
+  const set=new Set(detailModalState.selectedLanding||[]);
   const cards=LANDING_META.map(([way,desc])=>{
    const on=set.has(way);
    return '<button type="button" class="landingChoice'+(on?' selected':'')+'" data-a="toggleDetailLanding" data-v="'+safe(way)+'" aria-pressed="'+on+'">'+
@@ -4667,12 +4762,13 @@ function renderDetailModal(){
  if(tab==='accounts'&&detailModalState.addingAdmin)el('newAdminUser')?.focus();
 }
 
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t)return;
  const {a,v}=t.dataset;if(t.hasAttribute('disabled'))return;
  if(['route','close','publishYes','resetYes','export','openConfig','openConfigTab','openMaterial','openStats','jumpCurrentTab','detailJumpConfig','detailPreviewShortage'].includes(a))el('pop').close();
  if(/^stat[A-Z]/.test(a)){overview.act(a,v);return}
  switch(a){
+  case 'retryArchive':await saveArchive(currentHospital());break;
   case 'openHospitals':openHospitalList();break;
   case 'opsNav':openPlaceholder(v);break;
   case 'openConfig':openHospitalConfig(v,'A');break;
@@ -4682,9 +4778,9 @@ document.addEventListener('click',e=>{
   case 'openDetail':{const [hid,tk]=v.split('/');openHospitalDetailModal(hid,tk||'stats');break}
   case 'detailTab':{detailModalState.tab=v;detailModalState.addingAdmin=false;renderDetailModal();break}
   case 'toggleDetailLanding':{
-   const set=new Set(detailModalState.draftLanding||[]);
+   const set=new Set(detailModalState.selectedLanding||[]);
    if(set.has(v))set.delete(v);else set.add(v);
-   detailModalState.draftLanding=LANDING_OPTIONS.filter(w=>set.has(w));
+   detailModalState.selectedLanding=LANDING_OPTIONS.filter(w=>set.has(w));
    renderDetailModal();break;
   }
   case 'toggleDetailAddAdmin':{detailModalState.addingAdmin=v==='1';renderDetailModal();break}
@@ -4695,28 +4791,36 @@ document.addEventListener('click',e=>{
    if(!username){el('newAdminUser')?.focus();return hint('请填写用户名')}
    if(!nickName){el('newAdminNick')?.focus();return hint('请填写昵称')}
    const h=hospitals.find(item=>item.id===detailModalState.hospId);
-   if(h){
-    h.admins=h.admins||[];
-    const now=new Date();
-    const ts=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    const nextId=h.admins.reduce((m,a)=>Math.max(m,Number(a.id)||0),500)+1;
-    h.admins.push({id:nextId,username,nick:nickName,phone,status:'启用',createdAt:ts});
-    saveStoreToLocal();
-   }
-   detailModalState.addingAdmin=false;
-   renderDetailModal();
-   if(view==='hospitals')renderHospitalList();
-   hint('已新增管理员账号「'+nickName+'」');
+   if(!h)break;
+   const admins=h.admins||[];
+   const now=new Date();
+   const ts=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+   const nextId=admins.reduce((m,a)=>Math.max(m,Number(a.id)||0),500)+1;
+   const admin={id:nextId,username,nick:nickName,phone,status:'启用',createdAt:ts};
+   t.disabled=true;
+   try{
+    await saveStoreToLocal(h,{fields:{admins:[...admins,admin]}});
+    if(t.isConnected&&popDialog.open){
+     detailModalState.addingAdmin=false;
+     renderDetailModal();
+    }
+    if(view==='hospitals')renderHospitalList();
+    hint('已新增管理员账号「'+nickName+'」');
+   }catch(error){hint('新增账号失败。'+storageMessage(error))}
+   finally{t.disabled=false}
    break;
   }
   case 'saveDetailLanding':{
    const h=hospitals.find(item=>item.id===detailModalState.hospId);
-   if(h){
-    h.landingWays=LANDING_OPTIONS.filter(w=>(detailModalState.draftLanding||[]).includes(w));
-    saveStoreToLocal();
+   if(!h)break;
+   const landingWays=LANDING_OPTIONS.filter(w=>detailModalState.selectedLanding.includes(w));
+   t.disabled=true;
+   try{
+    await saveStoreToLocal(h,{fields:{landingWays}});
     if(view==='hospitals')renderHospitalList();
     hint('已保存「'+(workingData[h.id]?.name||h.data.name)+'」的落地方式');
-   }
+   }catch(error){hint('落地方式未保存。'+storageMessage(error))}
+   finally{t.disabled=false}
    break;
   }
   case 'switchTab':{const tab=openTabs.find(item=>item.key===v);if(tab)openTabEntry(tab);break}
@@ -4734,8 +4838,11 @@ document.addEventListener('click',e=>{
   case 'refreshHospList':renderHospitalList();hint('列表已刷新');break;
   case 'opsUnwired':hint('「'+v+'」在本地运营原型中暂未联调');break;
   case 'copyCode':{
-   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).catch(()=>{});
-   hint('已复制进院编号：'+v);break;
+   try{
+    await navigator.clipboard.writeText(v);
+    hint('已复制医院编号 '+v);
+   }catch{hint('复制失败，请手动复制医院编号 '+v)}
+   break;
   }
   case 'openAddHospital':openAddHospitalModal();break;
   case 'submitNewHospital':{
@@ -4757,11 +4864,14 @@ document.addEventListener('click',e=>{
     statsSeed:200+hospitals.length*17,statsScale:0.18,shortageBoost:0.5,published:false,time:'',
     isCustom:true,data,initialSnapshot:clone(data)
    };
+   t.disabled=true;
+   try{await saveStoreToLocal(entry,{create:true})}
+   catch(error){hint('新增医院失败。'+storageMessage(error));break}
+   finally{t.disabled=false}
    hospitals.unshift(entry);
    workingData[id]=data;
-   saveStoreToLocal();
-   el('pop').close();
-   openHospitalConfig(id,'A');
+   if(t.isConnected&&popDialog.open){el('pop').close();openHospitalConfig(id,'A')}
+   else if(view==='hospitals')renderHospitalList();
    hint('已新增示例医院「'+hName+'」并进入配置');
    break;
   }
@@ -4929,15 +5039,19 @@ document.addEventListener('click',e=>{
   case 'section':document.body.classList.remove('fold');expanded=expanded===v?'':v;menu();break;
   case 'fold':document.body.classList.toggle('fold');menu();break;
   case 'full':(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>hint('当前窗口不支持全屏'));break;
-  case 'preferences':modal(dialogTitle('界面设置')+togglePref('compact','紧凑表单')+togglePref('fold','收起侧边栏')+'<div class="row spread gapTop" style="padding-top:12px;border-top:1px solid #eef1f5"><span class="sub">清空本机草稿并恢复 5 家初始示例医院</span>'+button('清除缓存并重置','resetAllCache','','button small')+'</div>'+hintLine('仅调整当前运营后台显示方式，不影响小程序。'));break;
-  case 'about':modal(dialogTitle('运营后台本地演示说明')+'<p>本原型按线上运营后台入口结构组织：在「医院管理 → 医院列表」操作栏提供 <b>配置</b>、<b>推广物料</b>（原台卡）和 <b>详情</b>。</p><p>原「基础信息」「医院配置」与「首页 Banner（提示语）」已整合至 <b>配置</b>（旧版首页轮播图已下线，运营改院名与 Logo 直接生效不锁定）；<b>详情</b> 沿用弹窗形态，保留数据统计、账号管理、药师咨询、购药需求与落地情况 5 个页签。</p><p>所有修改仅保存在当前浏览器，不会提交至线上环境。</p>');break;
+  case 'preferences':modal(dialogTitle('界面设置')+togglePref('compact','紧凑表单')+togglePref('fold','收起侧边栏')+'<div class="row spread gapTop" style="padding-top:12px;border-top:1px solid #eef1f5"><span class="sub">清除本机配置和档案，恢复 5 家示例医院</span>'+button('清除缓存并重置','resetAllCache','','button small')+'</div>'+hintLine('仅调整当前运营后台显示方式，不影响小程序。'));break;
+  case 'about':modal(dialogTitle('运营后台本地演示说明')+'<p>从医院列表进入「配置」「推广物料」或「详情」。配置和物料共用同一份编辑内容，切换医院会保留本页修改，刷新后只读取已发布版本。</p><p>运营档案自动保存。账号、落地情况独立维护。关闭功能入口不影响历史记录查询。</p><p>本地模拟发布仅写入当前浏览器，不会更新线上小程序。示例码无法扫码。</p>');break;
   case 'opsProfile':modal(dialogTitle('当前登录账号')+'<p><b>刘雨</b> · 平台运营管理员</p><p class="sub">拥有所有医院的配置、物料导出与数据统计查看权限，修改医院名称和 Logo 无需申请审核。</p><div class="row end">'+button('清除本地缓存','resetAllCache','','button')+button('关闭','close','','button primary')+'</div>');break;
-  case 'resetAllCache':{
-   unsavedPreviewCodes.clear();
+  case 'resetAllCache':
+   modal(dialogTitle('清除本机数据？')+'<p>将清除本机的模拟发布记录、运营档案、账号、落地情况和预览码。页面中未发布的修改也会丢失。</p>'+options('','确认清除','confirmResetCache'));break;
+  case 'confirmResetCache':{
    try{
-    localStorage.removeItem(storeKey);
-    for(const h of hospitals)localStorage.removeItem(previewCodeKey(h.id));
-   }catch{}
+    await withStoreLock(()=>{
+     for(const h of hospitals)localStorage.removeItem(previewCodeKey(h.id));
+     localStorage.removeItem(storeKey);
+    });
+   }catch(error){hint('清除失败。'+storageMessage(error));break}
+   unsavedPreviewCodes.clear();
    for(const k of Object.keys(storeRecords))delete storeRecords[k];
    for(const k of Object.keys(workingData))delete workingData[k];
    for(const k of Object.keys(cropCachesByHosp))delete cropCachesByHosp[k];
@@ -4947,16 +5061,15 @@ document.addEventListener('click',e=>{
    hint('已清除本地缓存并恢复 5 家初始示例医院');
    break;
   }
-  case 'search':modal(dialogTitle('快捷导航')+'<input class="entry gapTop" id="navSearch" aria-label="搜索医院或配置" placeholder="输入医院名称、编号或配置页签"><div id="results"></div>');searchResults();el('navSearch').focus();break;
+  case 'search':modal(dialogTitle('快捷导航')+'<input class="entry gapTop" id="navSearch" aria-label="搜索医院或配置" placeholder="搜索医院名称、医院编号、进院编号或配置页签"><div id="results"></div>');searchResults();el('navSearch').focus();break;
   case 'scanPreview':showScanPreview();break;
   case 'refreshCode':drawPreviewCode(true);break;
   case 'viewCode':showHospitalCode();break;
   case 'downloadSticker':downloadMaterial(true);break;
   case 'downloadCode':downloadMaterial(false);break;
   case 'previewLarge':zoom(!large);break;
-  case 'draft':persist(false);break;
-  case 'publish':modal(dialogTitle('发布配置')+'<p>确认将「'+name()+'」当前配置发布到小程序端？</p><p>发布后立即生效，运营后台后续仍可直接修改医院名称和 Logo。</p>'+options('','确认发布','publishYes'));break;
-  case 'publishYes':persist(true);break;
+  case 'publish':modal(dialogTitle('发布配置')+'<p>确认发布「'+name()+'」的全部配置和推广物料设置？</p><p>本次为本地模拟发布，仅在当前浏览器生效，不会更新线上小程序。</p>'+options('','确认发布','publishYes'));break;
+  case 'publishYes':await persist();break;
   case 'download':modal(dialogTitle('下载当前方案')+'<p>保存一份可独立离线打开的运营配置方案 HTML（包含当前多院数据与「'+name()+'」的配置快照）。</p>'+options('','下载 HTML','export'));break;
   case 'export':saveCopy();break;
   case 'reset':resetDefault();break;
@@ -5073,7 +5186,7 @@ function resetSticker(){
   for(const key of [...Object.keys(stickerLines),...Object.keys(stickerSizes),'theme']){
    undoSticker[key]=S[key];S[key]=initial[key];
   }
-  hint('窗口贴设置已恢复默认，保存前可撤销');
+  hint('窗口贴设置已恢复默认，发布前可撤销');
  }
  editor(true);
 }
@@ -5203,19 +5316,30 @@ document.addEventListener('input',e=>{
   return;
  }
  if(t.dataset.opsMeta){
-  const h=currentHospital();
-  if(h){h[t.dataset.opsMeta]=t.value;saveStoreToLocal()}
+  if(t.tagName!=='SELECT')saveArchive(currentHospital(),t.dataset.opsMeta,t.value);
   return;
  }
  if(t.matches('input[data-key]:not([type=checkbox]),textarea[data-key]'))updateField(t);
 });
 
+// 本机模拟发布受浏览器配额限制，只优化大图的本地副本，保留透明通道。
+function localLogo(image,source){
+ if(source.length<700000)return source;
+ const canvas=document.createElement('canvas');
+ const ratio=Math.min(1,2048/Math.max(image.naturalWidth,image.naturalHeight));
+ canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));
+ canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+ const ctx=canvas.getContext('2d');
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ const encoded=canvas.toDataURL('image/webp',0.95);
+ return encoded.startsWith('data:image/webp')&&encoded.length<source.length?encoded:source;
+}
 document.addEventListener('change',async e=>{
  const t=e.target,d=t.dataset;
  if(t.id==='hospStatusSelect'){listFilter.status=t.value;renderHospitalList();return}
  if(d.opsMeta&&t.tagName==='SELECT'){
-  const h=currentHospital();
-  if(h){h[d.opsMeta]=t.value;saveStoreToLocal()}
+  saveArchive(currentHospital(),d.opsMeta,t.value);
   return;
  }
  if(t.matches('select[data-avatar-voice]')){setAvatarVoice(d.avatarVoice,t.value);return}
@@ -5238,7 +5362,7 @@ document.addEventListener('change',async e=>{
    const data=await new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
    const im=new Image();im.src=data;await im.decode();if(!t.isConnected)return;
    if(k==='customBg'||k==='rxCustomBg'){t.value='';openBgCropper(k,im);return}
-   S[k]=data;
+   S[k]=k==='customLogo'?localLogo(im,data):data;
    if(k==='customLogo'){S.logo=k;scene='home';chrome()}else if(k==='customCover'){scene='knowledge';S.showArticle=true}
    editor(true);
   }catch{t.value='';hint('图片读取失败，原预览已保留')}
@@ -5335,12 +5459,12 @@ function renderLinkGuideModal(tab=guideTab){
     '</div>'
   : '<div class="guideSec">'+
      '<h3>获取院方小程序 AppID 与页面路径</h3>'+
-     '<p>如需跳转至院方已上线的微信小程序（如在线药师、预约挂号、互联网医院），无需配置业务域名。向院方获取以下两项信息填入配置框，保存后在微信内试跳核对即可。</p>'+
+     '<p>如需跳转至院方已上线的微信小程序（如在线药师、预约挂号、互联网医院），无需配置业务域名。向院方获取以下两项信息填入配置框，正式接入并发布后，请在微信内试跳核对。</p>'+
      '<div class="guideExample"><b>填写示例</b><span>AppID：<code>wx1234567890abcdef</code>　页面路径：<code>pages/consult/index</code></span></div>'+
      '<ol class="guideStepList">'+
       '<li><b>获取目标小程序 AppID</b>：请院方登录微信公众平台进入目标小程序，在「设置 → 基本设置 → 账号信息」复制以 <code>wx</code> 开头的 AppID。</li>'+
       '<li><b>获取目标页面路径</b>：向院方信息科或小程序开发商获取对应功能页路径（不含协议与域名，例如 <code>pages/index/index</code>）。</li>'+
-      '<li><b>确认上线并试跳核对</b>：确认目标小程序已正式发布上线且允许外部小程序跳转，保存后在微信内实际点击核对打开与返回是否正常。</li>'+
+      '<li><b>确认上线并试跳核对</b>：确认目标小程序已正式发布上线且允许外部小程序跳转，正式发布后在微信中核对打开与返回是否正常。</li>'+
      '</ol>'+
     '</div>';
  el('guidePopBody').innerHTML=
@@ -5370,21 +5494,21 @@ function bootstrap(){
  for(const h of hospitals){
   workingData[h.id]=withPresets(clone(h.data));
   if(h.published){
-   storeRecords[h.id]={draft:null,published:clone(h.data),time:h.time||'',revision:1};
+   storeRecords[h.id]={published:clone(h.data),time:h.time||'',revision:0};
   }
  }
  try{
-  const rawStore=JSON.parse(localStorage.getItem(storeKey)||'null');
+  const rawStore=readStore();
   if(rawStore&&typeof rawStore==='object'){
    if(Array.isArray(rawStore.hospitals)){
     const known=new Set(hospitals.map(h=>h.id));
     for(const sh of rawStore.hospitals){
      const target=hospitals.find(h=>h.id===sh.id);
      if(target){
-      Object.assign(target,{entryCode:sh.entryCode??target.entryCode,region:sh.region??target.region,detailTags:sh.detailTags??target.detailTags,tags:sh.tags??target.tags,landingWays:sh.landingWays??target.landingWays,admins:sh.admins??target.admins,remark:sh.remark??target.remark});
+      Object.assign(target,{inStore:true,entryCode:sh.entryCode??target.entryCode,region:sh.region??target.region,detailTags:sh.detailTags??target.detailTags,tags:sh.tags??target.tags,landingWays:sh.landingWays??target.landingWays,admins:sh.admins??target.admins,remark:sh.remark??target.remark});
      }else if(!known.has(sh.id)){
       const d=withPresets({...clone(initial),...(sh.initialData||{})});
-      hospitals.unshift({...sh,isCustom:true,data:d,initialSnapshot:clone(d)});
+      hospitals.unshift({...sh,inStore:true,isCustom:true,data:d,initialSnapshot:clone(d)});
       workingData[sh.id]=d;
       known.add(sh.id);
      }
@@ -5392,28 +5516,23 @@ function bootstrap(){
    }
    if(rawStore.records&&typeof rawStore.records==='object'){
     for(const [hid,rec] of Object.entries(rawStore.records)){
-     if(!rec)continue;
-     const cleanRec={
-      draft:rec.draft?portable(rec.draft):null,
-      published:rec.published?portable(rec.published):null,
-      time:rec.time||'',
-      revision:rec.revision||Date.now()
-     };
-     storeRecords[hid]=cleanRec;
      const target=hospitals.find(h=>h.id===hid);
-     if(target){
-      const activeData=cleanRec.draft||cleanRec.published;
-      if(activeData){
-       workingData[hid]=clone(activeData);
-       target.data=workingData[hid];
-      }
-      target.published=!!cleanRec.published;
-      target.time=cleanRec.time||target.time;
+     if(!rec||!target)continue;
+     const revision=rec.revision||0;
+     if(!rec.published){
+      storeRecords[hid]={...storeRecords[hid],revision};
+      continue;
      }
+     const published=portable(rec.published);
+     storeRecords[hid]={published,time:rec.time||'',revision};
+     workingData[hid]=clone(published);
+     target.data=workingData[hid];
+     target.published=true;
+     target.time=rec.time||target.time;
     }
    }
   }
- }catch{}
+ }catch{hint('未能读取本机配置，当前显示示例内容。')}
 
  activateHospital(saved.activeHospitalId||hospitals[0].id);
  refreshWeek();
