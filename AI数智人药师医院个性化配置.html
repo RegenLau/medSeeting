@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>医院个性化配置 - AI数智人药师</title>
+<title>仪表盘 - AI数智人药师</title>
 <!-- Arco Design Vue icons 2.57.0
 MIT License
 
@@ -1975,16 +1975,16 @@ const defaults={A:['医院资料','home'],B:['数智人','home'],C:['对话首�
 const paperNames={I02:'药房窗口贴',I03:'台卡',I04:'海报',I06:'易拉宝与导诊立牌',I07:'药袋贴与随袋卡',I01:'上线推文',I09:'公众号封面与电子屏',I05:'创口贴宣传外套'};
 const business={};
 const dataPages={questions:'问答日志',visits:'浏览记录',users:'用户列表',feedback:'用户反馈',reminders:'用药提醒',interactions:'相互作用',consults:'药师咨询',shortages:'缺药登记'};
-const navGroups=[['start','home','首页',[['dash','仪表盘'],['profile','个人信息']]],['config','settings','医院个性化配置'],['data','wechat','数据管理',Object.entries(dataPages)],['E','align-left','药品管理'],['outside','file','药品说明书'],['K','book','科普管理'],['I','qrcode','推广物料']];
-let expanded='',large=false,previousConfig='A',persisted=null,revision=0,busy=false,undoReset=null;
+const navGroups=[['start','home','首页',[['dash','仪表盘']]]];
+let expanded='start',large=false,previousConfig='A',persisted=null,revision=0,busy=false,undoReset=null;
 function group(){return mainTabs[mod]?'config':mod}
 function header(){
- el('header').innerHTML=`<button class="sysBrand" data-a="dash">${art('system')}<span>AI数智人药师</span></button>${sq('menu','menu','打开菜单','showMobile')}<div class="breadcrumb">${overview.detail?'数据管理':areas[group()]}</div><div class="toolbar"><span class="versionTag" title="参考后台版本">v3.1.26</span>${sq('search','search','搜索功能')}${sq(document.fullscreenElement?'fullscreen-exit':'fullscreen','full','切换全屏','desktopOnly')}${sq('notification','notices','申请记录','desktopOnly')}${sq('settings','preferences','后台设置','desktopOnly')}${button(art('system'),'profile','','userMark','aria-label="本院信息"')}</div>`;
+ el('header').innerHTML=`<button class="sysBrand" data-a="dash">${art('system')}<span>AI数智人药师</span></button>${sq('menu','menu','打开菜单','showMobile')}<div class="breadcrumb">${overview.detail?'仪表盘 / '+dataPages[overview.detail.key]:areas[group()]}</div><div class="toolbar"><span class="versionTag" title="参考后台版本">v3.1.26</span>${sq('search','search','搜索功能')}${sq(document.fullscreenElement?'fullscreen-exit':'fullscreen','full','切换全屏','desktopOnly')}${sq('settings','preferences','后台设置','desktopOnly')}${button(art('system'),'profile','','userMark','aria-label="本院信息"')}</div>`;
  hydrate(el('header'));
 }
 function menu(){
  el('rail').innerHTML='<div class="railScroll">'+navGroups.map(([id,i,t,kids])=>{
- const selected=overview.detail?.key||(mod==='J'?'shortages':mod);
+ const selected='dash';
  const open=expanded===id,active=group()===id||kids?.some(([k])=>k===selected);
  let out=button(ui(i)+'<span>'+t+'</span>'+(kids?ui(open?'up':'down'):''),kids?'section':id==='outside'?'outside':'route',id,'railItem'+(active?' active':'')+(kids?' parent':''),kids?'aria-expanded="'+open+'"':id==='outside'?'aria-disabled="true" title="原后台功能，本地演示不含此页面"':pressed(active));
  if(kids&&open)out+=kids.map(([k,x])=>button(x,dataPages[k]?'statList':k==='profile'?k:'route',k,'railSub'+(selected===k?' active':''),pressed(selected===k))).join('');return out
@@ -2124,10 +2124,9 @@ const overview=(()=>{
  }
 
  function heading(){
-  const badge=button('示例数据'+ui('info-circle'),'statInfo','','statBadge','aria-label="示例数据及统计口径"');
-  if(current)return `<div class="statIdentity"><h1>${dataPages[current.key]}</h1>${badge}</div>`+button(ui('arrow-left')+'返回仪表盘','dash','','button');
-  return `<div class="statIdentity">${brand()}<h1 title="${name()}">${name()}</h1>${badge}<span class="statAsOf">截至 ${date(last)}</span></div>
-   <div class="statTools">${button(ui('apps')+'常用配置','statLinks','','button')}${button(ui('settings')+'进入个性化配置','route','config','button primary')}</div>`;
+  if(current)return `<div class="statIdentity"><h1>${dataPages[current.key]}</h1></div>`+button(ui('arrow-left')+'返回仪表盘','dash','','button');
+  return `<div class="statIdentity">${brand()}<h1 title="${name()}">${name()}</h1><span class="statAsOf">截至 ${date(last)}</span></div>`;
+  /* 一期医院后台仅保留仪表盘，个性化配置后续开放 */
  }
  function showDefinitions(){
   modal(dialogTitle('示例数据及统计口径')+`<div class="statInfo">
@@ -2203,9 +2202,8 @@ const overview=(()=>{
   const items=topFive(within('questions'),'q');
   return `<section class="statBox statFreq"><div class="statHeading"><h3>高频咨询问题</h3>${button('全部问答'+ui('right'),'statDrill','questions','link')}</div>
    ${items.length?items.map(([q,n],i)=>{
-    const rec=records.questions.some(r=>r.q===q&&r.drug);
     return `<div class="statQuery">${button(`<span class="rankNumber">${i+1}</span><span>${safe(q)}</span><b>${n} 次</b>`,'statQuestion',q,'statText','title="查看相关提问"')}
-     ${button((rec?'首页推荐':'医院问答')+ui('right'),rec?'statRecommend':'statFaq',q,'link',`title="前往${rec?'首页推荐':'医院问答'}配置"`)}</div>`;
+     </div>`;
    }).join(''):empty('该时段暂无提问')}</section>`;
  }
  function servicePanel(){
@@ -2330,17 +2328,9 @@ const overview=(()=>{
   choose('dash',{key,from,to,field,value,page:1});
  }
  function detailPanel(){
-  const {key,from,to,field,value,page}=current;
-  const list=within(key,from,to).filter(r=>!field||r[field]===value);
-  const headers=Object.entries(columns[key]),perPage=10,pages=Math.ceil(list.length/perPage);
-  const scope=from===0&&to===last&&!field?'全部示例记录':rangeText(from,to);
-  const reset=from||to!==last||field?button('查看全部','statList',key,'link'):'';
-  const preview=key==='shortages'?button(ui('eye')+'预览登记页','route','J','link'):'';
-  const title=`<div class="statDetailTitle"><span>${scope}</span>${field?`<strong>${safe(value)}</strong>`:''}<span>共 ${number(list.length)} 条</span>${reset}${preview}</div>`;
-  const body=list.slice((page-1)*perPage,page*perPage).map(r=>'<tr>'+headers.map(([key,label])=>`<td data-label="${label}">${key==='i'?date(r.i):safe(r[key]||'未关联')}</td>`).join('')+'</tr>').join('');
-  const pagination=pages>1?`<div class="statPager">${button(ui('left'),'statPage',page-1,'button small','aria-label="上一页"'+(page===1?' disabled':''))}<span>${page} / ${pages}</span>${button(ui('right'),'statPage',page+1,'button small','aria-label="下一页"'+(page===pages?' disabled':''))}</div>`:'';
-  const table=`<table aria-label="${dataPages[key]}"><thead><tr>${headers.map(([,label])=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
-  return `<section class="statBox statDetail">${title}${list.length?table+pagination:empty('该时段暂无'+dataPages[key]+'记录')}</section>`;
+  const {key,from,to,field,value}=current;
+  const scope=from===0&&to===last&&!field?'':'筛选条件：'+rangeText(from,to)+(field?' · '+safe(value):'');
+  return `<section class="statBox statDetail"><div class="statEmpty" style="min-height:260px;text-align:center">${ui('info-circle')}<span style="color:var(--ink);font-size:15px">当前为 Demo 原型页面，「${dataPages[key]}」暂不展示具体明细数据</span>${scope?`<small style="color:var(--stat-muted);font-size:13px">${scope}</small>`:''}</div></section>`;
  }
  function render(){
   observer.disconnect();
@@ -2422,7 +2412,7 @@ function choose(k,detail=null){
  previewWeek=0;faqSheetOpen=false;faqCollapsed=false;editingRec=-1;
  const backToStats=overview.detail&&k==='dash'&&!detail;
  overview.detail=detail;
- mod=k;[part,scene]=defaults[k];backScene='';expanded=detail?'data':({dash:'start',J:'data'})[k]||'';
+ mod=k;[part,scene]=defaults[k];backScene='';expanded='start';
  document.body.classList.remove('menuOpen');chrome();editor();if(k==='dash')el('dashboard').scrollTop=backToStats?overview.returnTop:0;window.scrollTo(0,0);
 }
 function editor(keep=false){
@@ -2443,7 +2433,9 @@ function zoom(on){
  if(mod!=='dash'){paint({followChat:true});requestAnimationFrame(()=>$('#stageHead [data-a=previewLarge]')?.focus({preventScroll:true}))}
 }
 function searchResults(t=''){
- el('results').innerHTML=Object.entries({...mainTabs,...areas}).filter(([id,n])=>id!=='config'&&(n.includes(t.trim())||(id==='I'&&['小程序码','本院小程序码','窗口贴','药房窗口贴'].some(term=>term.includes(t.trim()))))).map(([id,n])=>button(n+ui('right'),'route',id,'searchItem')).join('')||'<p class="sub">没有匹配的功能</p>'
+ const q=t.trim();
+ const items=[['dash','仪表盘','dash']].filter(([,n])=>!q||n.includes(q));
+ el('results').innerHTML=items.map(([id,n,act])=>button(n+ui('right'),act,id,'searchItem')).join('')||'<p class="sub">没有匹配的功能</p>';
 }
 
 
@@ -2708,7 +2700,7 @@ function contactLine([dept,number,hours]){
  return `<section class="contactLine"><div class="contactMeta"><h3>${title}</h3>${time}</div><div class="number"><strong>${tel}</strong>${copy}</div>${dial}</section>`;
 }
 function contactCard(list){
- const header=`<div class="contactBrand">${brand()}<div><b>${name()}</b>${list.length?'<small>联系方式由医院提供</small>':''}</div>
+ const header=`<div class="contactBrand">${brand()}<div><b>${name()}</b></div>
   <svg class="contactBuilding" viewBox="0 0 104 68" aria-hidden="true" fill="none">
    <path fill="#d9e3ff" d="M0 68V50h14V39h16V23h15v45zm78 0V15h14v12h12v41z"/>
    <path fill="#edf3ff" stroke="#bacbfb" d="M21 68V34h24v34m27 0V28h24v40"/>
@@ -3303,7 +3295,7 @@ function showRequests(){
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;
  const {a,v}=t.dataset;if(t.hasAttribute('disabled'))return;
- if(['route','close','publishYes','submitRequest','resetYes','export','request','jumpSaved'].includes(a))el('pop').close();
+ if(['route','close','dash','statList','publishYes','submitRequest','resetYes','export','request','jumpSaved'].includes(a))el('pop').close();
  if(/^stat[A-Z]/.test(a)){overview.act(a,v);return}
  switch(a){
  case 'newQ':
@@ -3437,9 +3429,9 @@ document.addEventListener('click',e=>{
  case 'fold':document.body.classList.toggle('fold');menu();break;
  case 'full':(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>hint('当前窗口不支持全屏'));break;
  case 'outside':hint('此入口属于原医院后台，本地原型仅展示配置相关页面');break;
- case 'preferences':modal(dialogTitle('后台设置')+togglePref('compact','紧凑表单')+togglePref('fold','收起侧边栏')+hintLine('仅调整当前页面的显示方式，不影响小程序。'));break;
- case 'about':modal(dialogTitle('本地演示')+'<p>设置会同步显示在预览中。草稿和模拟发布版本仅保存在此浏览器，演示不连接线上后台。</p><p>如需换设备继续编辑，请下载 HTML 方案。</p>');break;
- case 'profile':modal(dialogTitle('本院信息')+'<p>'+name()+'</p><div class="gapTop">'+link('查看医院资料','route','A')+'</div>');break;
+ case 'preferences':modal(dialogTitle('后台设置')+togglePref('fold','收起侧边栏')+hintLine('仅调整当前页面的显示方式，不影响小程序。'));break;
+ case 'about':modal(dialogTitle('本地演示')+'<p>当前医院后台原型展示仪表盘与只读数据明细，个性化配置由运营后台统一维护。</p>');break;
+ case 'profile':modal(dialogTitle('本院信息')+'<p><b>'+name()+'</b></p><p class="sub">一期医院后台仅开放仪表盘，个性化配置后续按需开放。</p>');break;
  case 'notices':showRequests();break;
  case 'search':modal(dialogTitle('功能导航')+'<input class="entry gapTop" id="navSearch" aria-label="搜索功能" placeholder="输入功能名称"><div id="results"></div>');searchResults();el('navSearch').focus();break;
  case 'scanPreview':showScanPreview();break;
@@ -3679,8 +3671,7 @@ try{
  if(persisted){revision=persisted.revision;if(persisted.draft)persisted.draft=portable(persisted.draft);if(persisted.published)persisted.published=portable(persisted.published);S=clone(persisted.draft||persisted.published)}
 }catch{hint('此处无法读取本地草稿，可下载 HTML 保存修改。')}
 if(saved.locked&&!persisted)persisted={published:clone(S)};
-if(mod==='Q'||mod==='H')mod='I';
-if(!defaults[mod])mod='A';
+mod='dash';
 function revealTab(){
  const wrap=el('modules'),item=wrap.querySelector('[aria-pressed=true]');
  if(item&&wrap.clientWidth>0)wrap.scrollLeft=Math.max(0,item.offsetLeft+item.offsetWidth/2-wrap.clientWidth/2)
@@ -3691,16 +3682,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshWee
 refreshWeek();
 new ResizeObserver(revealTab).observe(el('modules'));
 new ResizeObserver(fit).observe(el('canvas'));
-choose(mod);
-if(saved.module==='F'){
- // 旧方案的电话设置已并入医院资料。
- showScene('contact')
-}else if(mod==='I'){
- if(Object.hasOwn(paperNames,saved.part)&&saved.part!==part){part=saved.part;editor()}
-}else if(saved.module===mod&&saved.part&&scenes[saved.scene]&&!(mod==='G'&&saved.scene==='contact')){
- part=mod==='C'?defaults.C[0]:mod==='D'?defaults.D[0]:saved.part;
- scene=saved.scene;editor()
-}
-if(mod==='A'&&scene==='contact')$('.phoneSettings').scrollIntoView({block:'start'});
+choose('dash');
 
 })();</script></body></html>
